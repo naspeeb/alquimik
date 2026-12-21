@@ -78,8 +78,24 @@ P+=[
  ("              <b>{L.boss?L.n:`Nivel ${i+1} · ${L.n}`}</b>\n            </button>)})}</div>\n",
   "              <b>{L.boss?L.n:`Nivel ${i+1} · ${L.n}`}</b>\n            </button>)})}</div>}\n"),
 ]
+P+=[("<p className=\"nmeta\" style={{marginTop:10}}>Propio de {p}</p>","<p className=\"nmeta\" style={{marginTop:10}}>Propio del enfoque {p}</p>")]
 def apply(j):
     for o,n in P:
         assert j.count(o)==1,(j.count(o),o[:70])
         j=j.replace(o,n)
     return j
+
+# Mi semestre (plan)
+P+=[
+ ("const [tab,setTab]=useState('path');const [openU,setOpenU]=useState({});",
+  "const [tab,setTab]=useState('path');const [openU,setOpenU]=useState({});const [plan,setPlanS]=useState(loadPlan);const setPlan=p=>{setPlanS(p);savePlan(p)};"),
+ ("    const nPass=LESSONS.filter(L=>passed(L.id)).length;\n    body=(<>",
+  "    const nPass=LESSONS.filter(L=>passed(L.id)).length;const UV=plan.only&&plan.ramos.length?UNITS.filter(u=>plan.ramos.includes(u.t)):UNITS;\n    body=(<>"),
+ ("      </section>\n      <div className=\"jump\">{UNITS.map(u=>",
+  "      </section>\n      <PlanCard plan={plan} setPlan={setPlan} passed={passed} unlocked={unlocked} go={L=>startLesson(L)}/>\n      <div className=\"jump\">{UV.map(u=>"),
+ ("const all=UNITS.every(u=>openU[u.t]);setOpenU(all?Object.fromEntries(UNITS.map(u=>[u.t,false])):Object.fromEntries(UNITS.map(u=>[u.t,true])))}}>{UNITS.every(u=>openU[u.t])",
+  "const all=UV.every(u=>openU[u.t]);setOpenU(all?Object.fromEntries(UV.map(u=>[u.t,false])):Object.fromEntries(UV.map(u=>[u.t,true])))}}>{UV.every(u=>openU[u.t])"),
+ ("      {UNITS.map((u,ui)=>{const ok=u.ls.filter(l=>passed(l.id)).length;const isOpen=",
+  "      {UV.map((u,ui)=>{const ok=u.ls.filter(l=>passed(l.id)).length;const isOpen="),
+ ("newY=ui===0||Math.ceil(SEM[UNITS[ui-1].t]/2)!==yr;","newY=ui===0||Math.ceil(SEM[UV[ui-1].t]/2)!==yr;"),
+]

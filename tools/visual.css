@@ -24,3 +24,24 @@
 .unit.ubtn.open .uchev{transform:rotate(180deg)}
 .ubar{display:block;height:6px;border-radius:4px;background:#0b0e1326;margin-top:10px;overflow:hidden}.ubar i{display:block;height:100%;background:#0b0e13a8;border-radius:4px}
 .ufold{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 0}.ufold small{color:var(--mu);font-weight:700;font-size:13px}
+.plan{margin:14px 0 6px;padding:16px;border-radius:20px;background:var(--s1);border:2px solid var(--ln)}
+.plan .plh b{display:block;font-size:20px;font-weight:900}.plan .plh small{display:block;color:var(--mu);margin:2px 0 10px;line-height:1.35}
+.plan .btn{min-height:50px;font-size:16px}
+.plchips{display:flex;flex-wrap:wrap;gap:8px}
+.plchip{min-height:40px;padding:4px 12px;border-radius:12px;border:2px solid var(--ln);background:var(--s2);color:var(--ink);font-weight:800;font-size:14px}
+.plchip.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--s1))}
+.plev{margin-top:10px;padding:10px 12px;border-radius:14px;border-left:5px solid var(--c);background:var(--s2)}
+.plev>b{display:block;margin-bottom:6px}
+.plrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.plrow .minp{flex:1;min-width:0;min-height:44px}
+.plx{flex:none;width:40px;height:40px;border-radius:10px;border:0;background:var(--s1);color:var(--mu);font-size:22px;font-weight:900}
+.pladd{width:auto;min-height:36px;text-align:left;padding:0}
+.plbtns{display:flex;gap:10px;margin-top:14px}
+.plram{padding:12px 0;border-top:1px solid var(--ln)}.plram:first-of-type{border-top:0}
+.plt{display:flex;justify-content:space-between;align-items:baseline}.plt b{color:var(--c);font-size:17px}.plt small{color:var(--mu);font-weight:800}
+.plram .ubar{position:static;display:block;margin:6px 0 8px;height:6px;border-radius:4px;background:var(--s2);overflow:hidden}.plram .ubar i{display:block;height:100%;background:var(--c)}
+.plram p{margin:0 0 8px;line-height:1.4}.pld{color:var(--mu)}
+.plram.soon p{font-weight:800}
+.plgo{background:color-mix(in srgb,var(--c) 85%,#000);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#000);color:#fff}
+.plonly{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px;font-weight:700}.plonly input{width:22px;height:22px}
+.plchips{gap:6px}.plchip{min-height:38px;padding:3px 10px;font-size:13px;border-radius:11px}
+.plrow .minp{padding:0 8px;font-size:15px}.plrow .minp[type=date]{flex:0 0 148px}
