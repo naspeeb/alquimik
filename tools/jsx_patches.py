@@ -34,6 +34,28 @@ P+=[
  ("{c.d&&DG[c.d]&&DG[c.d]()}{c.b&&<p>{c.b}</p>}","{c.d&&DG[c.d]&&DG[c.d]()}{c.b&&<p>{c.b}</p>}<AnBox c={c}/><SimBox c={c}/>"),
  ("{pc.d&&DG[pc.d]&&DG[pc.d]()}<p>{pc.b}</p>","{pc.d&&DG[pc.d]&&DG[pc.d]()}<p>{pc.b}</p><AnBox c={pc}/><SimBox c={pc}/>"),
 ]
+
+P+=[
+ ("if(L.boss){const qs=buildTest(L);setLes({L,phase:'test',qs,i:0,ok:0,xp:0,step:0,miss:[],end:L.prueba?Date.now()+L.min*60000:0});setView('lesson');show(qs[0])}",
+  "if(L.boss&&!L.prueba&&!L.integ){setLes({L,phase:'calc',step:0});setView('lesson')}else if(L.boss){const qs=buildTest(L);setLes({L,phase:'test',qs,i:0,ok:0,xp:0,step:0,miss:[],end:L.prueba?Date.now()+L.min*60000:0});setView('lesson');show(qs[0])}"),
+ ("const toTest=()=>{const qs=buildTest(les.L);const rv=fallos.filter(e=>e.q.topic===les.L.t&&e.q.l!==les.L.id&&!qs.some(q=>q.id===e.q.id));if(rv.length&&qs.length>4)qs[qs.length-1]={...pick(rv).q,review:true};setLes(l=>({...l,phase:'test',qs,i:0,ok:0,xp:0,miss:[]}));show(qs[0])};",
+  "const toTest=()=>{setTrapOpen(false);setLes(l=>({...l,phase:'calc'}))};const runTest=calc=>{saveCalc(calc);const qs=buildTest(les.L,calc);const rv=fallos.filter(e=>e.q.topic===les.L.t&&e.q.l!==les.L.id&&!qs.some(q=>q.id===e.q.id)&&(calc||!isCalcQ(e.q)));if(!les.L.boss&&rv.length&&qs.length>4)qs[qs.length-1]={...pick(rv).q,review:true};setLes(l=>({...l,phase:'test',qs,i:0,ok:0,xp:0,miss:[],end:0,calc}));show(qs[0])};"),
+ ("const done=les.phase==='teach'?les.step:les.phase==='test'?","const done=les.phase==='teach'?les.step:les.phase==='calc'?nT:les.phase==='test'?"),
+ ("    if(les.phase==='test') return (<>",
+  """    if(les.phase==='calc'){const last=CALC_LAST!==false;return (<div className="wrap">{head}
+      <div className="teach pop calcask" style={{'--c':col}}>
+        <small>{TOP[L.t].n} · {L.n}</small>
+        <div className="calcic" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg></div>
+        <h2>¿Tienes calculadora a mano?</h2>
+        <p>{L.guided?'Con calculadora resuelves el ejercicio paso a paso, con números. Sin ella, te tocan preguntas de planteamiento: qué ecuación usar, qué supuestos hacer y qué pasa si cambia un dato.':'Con calculadora, el '+(L.boss?'desafío':'test')+' incluye ejercicios con números. Sin ella, todas las preguntas se responden razonando, sin hacer cuentas.'}</p>
+      </div>
+      <div className="stack12">
+        <button className={'btn'+(last?'':' ghost')} onClick={()=>runTest(true)}>Sí, tengo calculadora</button>
+        <button className={'btn'+(last?' ghost':'')} onClick={()=>runTest(false)}>No, sin calculadora</button>
+      </div>
+    </div>)}
+    if(les.phase==='test') return (<>"""),
+]
 def apply(j):
     for o,n in P:
         assert j.count(o)==1,(j.count(o),o[:70])
