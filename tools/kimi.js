@@ -31,8 +31,8 @@ const COS={
   /* Samuel Carrasco: calvo, lentes oscuros, barba con canas, polerón negro con cordones */
   carrasco:{u:id=><><g clipPath={`url(#${id}c)`}><rect x="0" y="99" width="120" height="40" fill="#1d1f24"/><path d="M48 99Q60 106 72 99" fill="none" stroke="#33363d" strokeWidth="3"/><circle cx="60" cy="108" r="1.6" fill="#7a6a58"/><circle cx="60" cy="114" r="1.6" fill="#7a6a58"/><path d="M45 100L43 124M75 100L77 124" stroke="#d9d9d9" strokeWidth="1.6" strokeLinecap="round"/></g>
     <ellipse cx="60" cy="47" rx="14" ry="4" fill="#fff" opacity=".35"/>{beard('#2e2724','#b9b4ae',false)}</>,o:()=>glasses('#2d3340',false)},
-  /* Rodrigo Ortiz: pelo tomado, barba negra tupida, chaqueta burdeo, camisa azul marino */
-  ortiz:{u:id=><>{blazer(id,'#7a2335','#26304d')}<g clipPath={`url(#${id}c)`}><path d={HAIR_TOP} fill="#1d1715"/></g><circle cx="60" cy="33" r="6.5" fill="#1d1715"/>{beard('#1d1715','#8d8680',true)}</>,o:()=>null},
+  /* Rodrigo Ortiz: pelo corto peinado hacia atrás, barba negra tupida, chaqueta burdeo, camisa azul marino */
+  ortiz:{u:id=><>{blazer(id,'#7a2335','#26304d')}<g clipPath={`url(#${id}c)`}><path d="M27 61C28 43 42 33 60 33C78 33 92 43 93 61C86 51 76 48 60 48C44 48 34 51 27 61Z" fill="#1d1715"/><path d="M42 41Q60 35 78 41M46 45Q60 40 74 45" stroke="#4a403b" strokeWidth="1.3" fill="none"/></g>{beard('#1d1715','#8d8680',true)}</>,o:()=>null},
   /* Javier Silva: entradas, lentes negros rectangulares, chaqueta negra, camisa escocesa blanco y negro */
   silva:{u:id=><>{blazer(id,'#26272b','#1b1b1d',{plaid:1})}<g clipPath={`url(#${id}c)`}><path d="M24 82C23 72 25 65 29 61C30 68 31 75 32 81Z M96 82C97 72 95 65 91 61C90 68 89 75 88 81Z" fill="#4a423d"/></g></>,o:()=>glasses('#111',true)},
 };
