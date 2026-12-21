@@ -6,10 +6,11 @@
 <title>Alquimik</title>
 <meta name="description" content="Alquimik: juego de repaso tipo Duolingo con los 19 ramos de ingeniería civil química de la malla PUCV, ordenados por año y basados en el material de cada curso y sus profesores: balances, termodinámica, fenómenos de transporte, separaciones con adsorción, reactores, electroquímica, ambiental, control, economía y diseño de plantas. Lecciones con diagramas, preguntas de predicción, ejercicios guiados y desafío final. Interfaz oscura para celular.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Alquimik">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-icon-120.png">
@@ -29,7 +30,7 @@
 @font-face{font-family:Nunito;font-style:normal;font-weight:900;font-display:swap;src:url(fonts/nunito-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 </style>
 <style>
-:root{color-scheme:dark;--bg:#0e1116;--s1:#171c24;--s2:#212835;--ln:#2d3646;--ink:#eef2f6;--mu:#9aa6b5;--ok:#3ddc97;--okd:#1c9a64;--bad:#ff6b5e;--badd:#b8443a;--xp:#ffc93c;--pri:#4f8cff;--prid:#2f62c4}
+:root{color-scheme:light dark;--bg:#0e1116;--s1:#171c24;--s2:#212835;--ln:#2d3646;--ink:#eef2f6;--mu:#9aa6b5;--ok:#3ddc97;--okd:#1c9a64;--bad:#ff6b5e;--badd:#b8443a;--xp:#ffc93c;--pri:#4f8cff;--prid:#2f62c4}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
@@ -299,6 +300,32 @@ h1,h2,h3,p{margin:0}
 
 <script src="app.js"></script>
 
+<style>
+@media (prefers-color-scheme: light){
+:root{color-scheme:light;--bg:#f4f6fa;--s1:#ffffff;--s2:#e9edf3;--ln:#d5dce6;--ink:#17202c;--mu:#5d6b7c;--ok:#2bc483;--okd:#1c9a64;--bad:#f0584b;--badd:#b8443a;--xp:#ffbf1f;--pri:#3d7bf0;--prid:#2f62c4}
+.hero{background:linear-gradient(160deg,#ffffff,#eef2f8)}
+.board,.fx{background:#eef2f7}
+.sheet.ok{background:#e3f7ee}
+.sheet.bad{background:#fde9e7}
+.sheet .exp,.keys span,.steps span,.exe,.vfq{color:#334155}
+.tabs{background:#ffffff}
+.node.lock .c{box-shadow:0 6px 0 #c5ceda}
+.start{color:#fff}
+.ovl{background:rgba(20,28,40,.45)}
+.tag{color:color-mix(in srgb,var(--c,#555) 62%,#000)}
+.enf{color:#5b2fa0}.enf.wi{color:#0f6273}
+.fl{color:#e0761b}.combo{color:#e0761b}
+.sv,.tab.on,.okc,.exa,.opt.ok .k,.sheet.ok .sh1 b,.fitem .c,.mrow .c{color:#14864f}
+.opt.bad .k,.sheet.bad .sh1 b,.fitem .y,.trap b,.trapbtn,.badc,.askerr{color:#c63a2e}
+.gain,.sheet .tg{color:#a86e00}
+.teach small,.nsec,.nmeta,.teach.hero h2,.seen li:before{color:color-mix(in srgb,var(--c) 58%,#000)}
+.askchip{color:#0f7fa5}
+.dg{background:#141a24}
+b[style*="var(--xp)"]{color:#a86e00!important}
+b[style*="var(--ok)"]{color:#14864f!important}
+b[style*="var(--bad)"]{color:#c63a2e!important}
+}
+</style>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

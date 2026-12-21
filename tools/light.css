@@ -1,0 +1,24 @@
+@media (prefers-color-scheme: light){
+:root{color-scheme:light;--bg:#f4f6fa;--s1:#ffffff;--s2:#e9edf3;--ln:#d5dce6;--ink:#17202c;--mu:#5d6b7c;--ok:#2bc483;--okd:#1c9a64;--bad:#f0584b;--badd:#b8443a;--xp:#ffbf1f;--pri:#3d7bf0;--prid:#2f62c4}
+.hero{background:linear-gradient(160deg,#ffffff,#eef2f8)}
+.board,.fx{background:#eef2f7}
+.sheet.ok{background:#e3f7ee}
+.sheet.bad{background:#fde9e7}
+.sheet .exp,.keys span,.steps span,.exe,.vfq{color:#334155}
+.tabs{background:#ffffff}
+.node.lock .c{box-shadow:0 6px 0 #c5ceda}
+.start{color:#fff}
+.ovl{background:rgba(20,28,40,.45)}
+.tag{color:color-mix(in srgb,var(--c,#555) 62%,#000)}
+.enf{color:#5b2fa0}.enf.wi{color:#0f6273}
+.fl{color:#e0761b}.combo{color:#e0761b}
+.sv,.tab.on,.okc,.exa,.opt.ok .k,.sheet.ok .sh1 b,.fitem .c,.mrow .c{color:#14864f}
+.opt.bad .k,.sheet.bad .sh1 b,.fitem .y,.trap b,.trapbtn,.badc,.askerr{color:#c63a2e}
+.gain,.sheet .tg{color:#a86e00}
+.teach small,.nsec,.nmeta,.teach.hero h2,.seen li:before{color:color-mix(in srgb,var(--c) 58%,#000)}
+.askchip{color:#0f7fa5}
+.dg{background:#141a24}
+b[style*="var(--xp)"]{color:#a86e00!important}
+b[style*="var(--ok)"]{color:#14864f!important}
+b[style*="var(--bad)"]{color:#c63a2e!important}
+}

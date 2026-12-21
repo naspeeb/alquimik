@@ -36,6 +36,12 @@ jsx = re.sub(r"useEffect\(\(\)=>\{try\{window\.claude\?\.hot\?\.snapshot.*?\},\[
 assert 'window.claude' not in jsx, [m.start() for m in re.finditer('window.claude', jsx)]
 assert 'cloudSave' not in jsx and 'cloudLoad' not in jsx
 
+# más aleatoriedad en los tests
+HERE = os.path.dirname(os.path.abspath(__file__))
+assert jsx.count('function buildTest(L){') == 1 and jsx.count('const EXIG=0.5;') == 1
+jsx = jsx.replace('function buildTest(L){', 'function buildTest0(L){')
+jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'random.js')).read() + 'const EXIG=0.5;')
+
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
                 '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
@@ -88,12 +94,16 @@ save(32, 'favicon-32.png')
 shutil.copy(os.path.join(out, 'icons/apple-touch-icon.png'), os.path.join(out, 'apple-touch-icon.png'))
 
 rep('<link rel="artifact-thumbnail" href="thumb.png">\n', '')
+# modo claro/oscuro según el dispositivo
+rep(':root{color-scheme:dark;', ':root{color-scheme:light dark;')
+h = h.replace('</body>', '<style>\n' + open(os.path.join(HERE, 'light.css')).read() + '</style>\n</body>', 1)
 rep('<link rel="apple-touch-icon" href="kimi512.png">\n<link rel="icon" type="image/png" href="kimi512.png">\n',
     '<link rel="manifest" href="manifest.webmanifest">\n'
-    '<meta name="theme-color" content="#0e1116">\n'
+    '<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">\n'
+    '<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">\n'
     '<meta name="apple-mobile-web-app-capable" content="yes">\n'
     '<meta name="mobile-web-app-capable" content="yes">\n'
-    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
     '<meta name="apple-mobile-web-app-title" content="Alquimik">\n'
     '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
     '<link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-icon-120.png">\n'
