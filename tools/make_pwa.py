@@ -103,7 +103,7 @@ rep('<link rel="apple-touch-icon" href="kimi512.png">\n<link rel="icon" type="im
     '<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">\n'
     '<meta name="apple-mobile-web-app-capable" content="yes">\n'
     '<meta name="mobile-web-app-capable" content="yes">\n'
-    '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
     '<meta name="apple-mobile-web-app-title" content="Alquimik">\n'
     '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
     '<link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-icon-120.png">\n'
