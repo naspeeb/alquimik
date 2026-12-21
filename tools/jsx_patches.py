@@ -29,6 +29,11 @@ P=[
 ("Con un 4,0 desbloqueas lo siguiente. Sin castigo: repite cuando quieras.",
  "{L.prueba||L.integ?'Repite cuando quieras: las preguntas y los números cambian.':'Con un 4,0 desbloqueas lo siguiente. Sin castigo: repite cuando quieras.'}"),
 ]
+P+=[
+ ("{c.d&&DG[c.d]&&DG[c.d]()}\n        <p>{c.b}</p>","{c.d&&DG[c.d]&&DG[c.d]()}\n        <p>{c.b}</p><AnBox c={c}/><SimBox c={c}/>"),
+ ("{c.d&&DG[c.d]&&DG[c.d]()}{c.b&&<p>{c.b}</p>}","{c.d&&DG[c.d]&&DG[c.d]()}{c.b&&<p>{c.b}</p>}<AnBox c={c}/><SimBox c={c}/>"),
+ ("{pc.d&&DG[pc.d]&&DG[pc.d]()}<p>{pc.b}</p>","{pc.d&&DG[pc.d]&&DG[pc.d]()}<p>{pc.b}</p><AnBox c={pc}/><SimBox c={pc}/>"),
+]
 def apply(j):
     for o,n in P:
         assert j.count(o)==1,(j.count(o),o[:70])

@@ -45,7 +45,7 @@ jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'guided_more.js')).
 sys.path.insert(0, HERE)
 import jsx_patches
 jsx = jsx_patches.apply(jsx)
-jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + 'const EXIG=0.5;', 1)
+jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + 'const EXIG=0.5;', 1)
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
                 '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
@@ -100,7 +100,7 @@ shutil.copy(os.path.join(out, 'icons/apple-touch-icon.png'), os.path.join(out, '
 rep('<link rel="artifact-thumbnail" href="thumb.png">\n', '')
 # modo claro/oscuro según el dispositivo
 rep(':root{color-scheme:dark;', ':root{color-scheme:light dark;')
-h = h.replace('</body>', '<style>\n' + open(os.path.join(HERE, 'safe.css')).read() + open(os.path.join(HERE, 'light.css')).read() + '</style>\n</body>', 1)
+h = h.replace('</body>', '<style>\n' + open(os.path.join(HERE, 'safe.css')).read() + open(os.path.join(HERE, 'visual.css')).read() + open(os.path.join(HERE, 'light.css')).read() + '</style>\n</body>', 1)
 rep('<link rel="apple-touch-icon" href="kimi512.png">\n<link rel="icon" type="image/png" href="kimi512.png">\n',
     '<link rel="manifest" href="manifest.webmanifest">\n'
     '<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">\n'
