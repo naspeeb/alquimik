@@ -45,6 +45,10 @@ jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'guided_more.js')).
 sys.path.insert(0, HERE)
 import jsx_patches
 jsx = jsx_patches.apply(jsx)
+import datetime as _dt
+_ver = open(os.path.join(HERE, 'VERSION')).read().strip()
+_bid = _dt.datetime.utcnow().strftime('%Y%m%d') + '.' + hashlib.sha256(jsx.encode()+b''.join(open(os.path.join(HERE,f),'rb').read() for f in sorted(os.listdir(HERE)) if f.endswith(('.js','.css','.py')))).hexdigest()[:6]
+jsx = jsx.replace('const EXIG=0.5;', f"const APP_VER='{_ver}',APP_BUILD='{_bid}';const EXIG=0.5;", 1)
 jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + open(os.path.join(HERE, 'reac_ortiz.js')).read() + open(os.path.join(HERE, 'plan.js')).read() + open(os.path.join(HERE, 'clean.js')).read() + 'const EXIG=0.5;', 1)
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',

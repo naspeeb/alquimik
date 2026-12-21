@@ -99,3 +99,11 @@ P+=[
   "      {UV.map((u,ui)=>{const ok=u.ls.filter(l=>passed(l.id)).length;const isOpen="),
  ("newY=ui===0||Math.ceil(SEM[UNITS[ui-1].t]/2)!==yr;","newY=ui===0||Math.ceil(SEM[UV[ui-1].t]/2)!==yr;"),
 ]
+
+# Versión visible
+P+=[
+ ("        <button className=\"btn blue\" onClick={()=>setMenu(null)}>Listo</button>",
+  "        <button className=\"btn blue\" onClick={()=>setMenu(null)}>Listo</button>\n        <p className=\"appver\">Alquimik versión {APP_VER} · build {APP_BUILD}</p>"),
+ ("<p className=\"note\">Tu progreso queda guardado en este navegador.</p>",
+  "<p className=\"note\">Tu progreso queda guardado en este navegador.<br/><span className=\"appver\">Versión {APP_VER} · build {APP_BUILD}</span></p>"),
+]

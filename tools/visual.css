@@ -45,3 +45,4 @@
 .plonly{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px;font-weight:700}.plonly input{width:22px;height:22px}
 .plchips{gap:6px}.plchip{min-height:38px;padding:3px 10px;font-size:13px;border-radius:11px}
 .plrow .minp{padding:0 8px;font-size:15px}.plrow .minp[type=date]{flex:0 0 148px}
+.appver{color:var(--mu);font-size:12px;font-weight:700;text-align:center;margin:10px 0 0;opacity:.85}
