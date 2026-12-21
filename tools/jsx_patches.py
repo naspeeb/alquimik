@@ -56,6 +56,28 @@ P+=[
     </div>)}
     if(les.phase==='test') return (<>"""),
 ]
+
+P+=[
+ ("const EVO=[{lv:1,n:'Kimi gotita',c:'#5fb2ea',g:['#e2f4ff','#7cc4f2','#3a8fd0']},{lv:3,n:'Kimi aprendiz',c:'#45d6a0',g:['#dcfff2','#5fe0b0','#1f9e70']},{lv:6,n:'Kimi de laboratorio',c:'#b38cff',g:['#f1e8ff','#c3a3ff','#7d55d6']},{lv:10,n:'Kimi de terreno',c:'#ffa94d',g:['#ffeedd','#ffb766','#d07a2a']},{lv:15,n:'Kimi alquimista',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e']}];","const EVO=[{lv:1,n:'Kimi gotita',c:'#5fb2ea',g:['#e2f4ff','#7cc4f2','#3a8fd0']},{lv:8,n:'Kimi aprendiz',c:'#45d6a0',g:['#dcfff2','#5fe0b0','#1f9e70']},{lv:22,n:'Kimi de laboratorio',c:'#b38cff',g:['#f1e8ff','#c3a3ff','#7d55d6']},{lv:42,n:'Kimi de terreno',c:'#ffa94d',g:['#ffeedd','#ffb766','#d07a2a']},{lv:68,n:'Kimi alquimista',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e']},{lv:96,n:'Kimi profe Carlos Carlesi',c:'#5b8bd6',g:['#eaf2ff','#a9c6f0','#5b8bd6'],cos:'carlesi'},{lv:97,n:'Kimi profe Ernesto Pino',c:'#3cc7cf',g:['#e6fbfc','#9fe6ea','#3aaeb6'],cos:'pino'},{lv:98,n:'Kimi profe Samuel Carrasco',c:'#9aa3b2',g:['#f3f4f7','#c8ced8','#808a9a'],cos:'carrasco'},{lv:99,n:'Kimi profe Rodrigo Ortiz',c:'#d0607a',g:['#fde9ee','#f0a9b8','#c0566e'],cos:'ortiz'},{lv:100,n:'Kimi profe Javier Silva',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e'],cos:'silva'}];"),
+ ("<path d={KBODY} fill=\"none\" stroke={c2} strokeWidth=\"2.5\" strokeLinejoin=\"round\"/>","{E.cos&&COS[E.cos].u(id)}<path d={KBODY} fill=\"none\" stroke={c2} strokeWidth=\"2.5\" strokeLinejoin=\"round\"/>"),
+ ("{eyes}{mouth}","{eyes}{mouth}{E.cos&&COS[E.cos].o(id)}"),
+ ("const lvl=Math.floor(xp/LV)+1, prc=(xp%LV)/LV*100;","const lvl=lvlOf(xp), prc=lvlFrac(xp)*100;"),
+ ("stageOf(Math.floor(xp/LV)+1)","stageOf(lvlOf(xp))"),
+ ("fill={(xp%LV)/LV}","fill={lvlFrac(xp)}"),
+ ("const bonus=(pass?(les.L.boss?40:20):0)+(p===1?15:0);","const pe=prog[les.L.id]||{};const bonus=(pass&&!((pe.best||0)>=4)?(les.L.boss?40:20):0)+(p===1&&!((pe.stars||0)>=3)?15:0);"),
+]
+
+P+=[
+ ("const [tab,setTab]=useState('path');","const [tab,setTab]=useState('path');const [openU,setOpenU]=useState({});"),
+ ("onClick={()=>{const el=document.getElementById('u-'+u.t);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}}>",
+  "onClick={()=>{setOpenU(o=>({...o,[u.t]:true}));setTimeout(()=>{const el=document.getElementById('u-'+u.t);el&&el.scrollIntoView({behavior:'smooth',block:'start'})},60)}}>"),
+ ("      {UNITS.map((u,ui)=>{const ok=u.ls.filter(l=>passed(l.id)).length;\n",
+  "      <div className=\"ufold\"><small>Toca un ramo para ver u ocultar sus niveles.</small><button className=\"link\" onClick={()=>{const all=UNITS.every(u=>openU[u.t]);setOpenU(all?Object.fromEntries(UNITS.map(u=>[u.t,false])):Object.fromEntries(UNITS.map(u=>[u.t,true])))}}>{UNITS.every(u=>openU[u.t])?'Ocultar todos':'Ver todos'}</button></div>\n      {UNITS.map((u,ui)=>{const ok=u.ls.filter(l=>passed(l.id)).length;const isOpen=openU[u.t]!==undefined?openU[u.t]:!!(nextL&&u.ls.some(l=>l.id===nextL.id));\n"),
+ ("<div className=\"unit\" style={{'--c':TOP[u.t].c}}><small>Semestre {SEM[u.t]} · {CODE[u.t]} · {ok}/{u.ls.length}</small><h2>{TOP[u.t].n}</h2><p>{u.d}</p></div>\n          <div className=\"path\">",
+  "<button className={'unit ubtn'+(isOpen?' open':'')} aria-expanded={isOpen} style={{'--c':TOP[u.t].c}} onClick={()=>setOpenU(o=>({...o,[u.t]:!isOpen}))}><small>Semestre {SEM[u.t]} · {CODE[u.t]} · {ok}/{u.ls.length}</small><h2>{TOP[u.t].n}</h2>{isOpen&&<p>{u.d}</p>}<span className=\"ubar\"><i style={{width:(ok/u.ls.length*100)+'%'}}/></span><svg className=\"uchev\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"3\" strokeLinecap=\"round\" strokeLinejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button>\n          {isOpen&&<div className=\"path\">"),
+ ("              <b>{L.boss?L.n:`Nivel ${i+1} · ${L.n}`}</b>\n            </button>)})}</div>\n",
+  "              <b>{L.boss?L.n:`Nivel ${i+1} · ${L.n}`}</b>\n            </button>)})}</div>}\n"),
+]
 def apply(j):
     for o,n in P:
         assert j.count(o)==1,(j.count(o),o[:70])

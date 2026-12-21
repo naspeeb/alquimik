@@ -45,7 +45,7 @@ jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'guided_more.js')).
 sys.path.insert(0, HERE)
 import jsx_patches
 jsx = jsx_patches.apply(jsx)
-jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + 'const EXIG=0.5;', 1)
+jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + 'const EXIG=0.5;', 1)
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
                 '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',

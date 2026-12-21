@@ -19,3 +19,8 @@
 .calcask{text-align:center}
 .calcask .calcic{display:flex;justify-content:center;margin:10px 0 2px;color:var(--c)}
 .calcask h2{margin-top:6px}
+.unit.ubtn{display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;position:relative;padding-right:48px;margin:12px 0 6px}
+.unit.ubtn .uchev{position:absolute;right:16px;top:50%;margin-top:-11px;transition:transform .2s;opacity:.75}
+.unit.ubtn.open .uchev{transform:rotate(180deg)}
+.ubar{display:block;height:6px;border-radius:4px;background:#0b0e1326;margin-top:10px;overflow:hidden}.ubar i{display:block;height:100%;background:#0b0e13a8;border-radius:4px}
+.ufold{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 0}.ufold small{color:var(--mu);font-weight:700;font-size:13px}
