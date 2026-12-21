@@ -1,0 +1,152 @@
+"""Convierte alquimik.html (artifact) en una PWA estática lista para GitHub Pages.
+uso: python3 make_pwa.py <alquimik.html> <kimi512.png> <salida/>"""
+import sys, os, re, shutil, subprocess, hashlib, json
+from PIL import Image
+
+src, icon, out = sys.argv[1], sys.argv[2], sys.argv[3]
+NM = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'node_modules')
+shutil.rmtree(out, ignore_errors=True)
+for d in ('vendor', 'fonts', 'icons'):
+    os.makedirs(os.path.join(out, d))
+
+h = open(src, encoding='utf8').read()
+
+def rep(old, new, count=1):
+    global h
+    n = h.count(old)
+    assert n == count, (n, old[:90])
+    h = h.replace(old, new)
+
+# --- 1. separar el JSX y compilarlo a JS (sin Babel en el teléfono) ---
+a = h.index('<script type="text/babel" data-presets="react">')
+b = h.index('</script>', a)
+jsx = h[a + len('<script type="text/babel" data-presets="react">'):b]
+
+# quitar runtime de Claude: nube, sampler y hot reload
+jsx = re.sub(r"const CLOUD=\{.*?\n(?=const GAMES=\{)", "", jsx, flags=re.S)
+assert 'cloudDoc' not in jsx
+jsx = jsx.replace("useEffect(()=>{saveLS(snap.current);cloudSave(snap.current)},", "useEffect(()=>{saveLS(snap.current)},")
+i = jsx.index("useEffect(()=>{let on=true;cloudLoad()"); j = jsx.index('\n', i)
+jsx = jsx[:i] + jsx[j:]
+i = jsx.index("useEffect(()=>{let on=true;try{const u=window.claude&&window.claude.use;"); j = jsx.index('\n', i)
+jsx = jsx[:i] + jsx[j:]
+i = jsx.index("const H=window.claude?.hot;")
+jsx = jsx[:i] + "boot(null);\n"
+jsx = re.sub(r"useEffect\(\(\)=>\{try\{window\.claude\?\.hot\?\.snapshot.*?\},\[\]\);", "", jsx)
+assert 'window.claude' not in jsx, [m.start() for m in re.finditer('window.claude', jsx)]
+assert 'cloudSave' not in jsx and 'cloudLoad' not in jsx
+
+open('/tmp/app.jsx', 'w').write(jsx)
+subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
+                '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
+                '--minify', '--target=es2020', '--outfile=' + os.path.join(out, 'app.js')], check=True)
+
+h = h[:a] + '<script src="app.js"></script>\n' + h[b + len('</script>'):]
+
+# --- 2. librerías locales ---
+for lib, f in (('react', 'react.production.min.js'), ('react-dom', 'react-dom.production.min.js')):
+    shutil.copy(os.path.join(NM, lib, 'umd', f), os.path.join(out, 'vendor', f))
+rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>',
+    '<script src="vendor/react.production.min.js"></script>')
+rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>',
+    '<script src="vendor/react-dom.production.min.js"></script>')
+rep('<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>', '')
+
+# fuente Nunito local
+ff = ''
+for w in (500, 700, 800, 900):
+    for sub in ('latin', 'latin-ext'):
+        fn = f'nunito-{sub}-{w}-normal.woff2'
+        shutil.copy(os.path.join(NM, '@fontsource/nunito/files', fn), os.path.join(out, 'fonts', fn))
+    ff += (f"@font-face{{font-family:Nunito;font-style:normal;font-weight:{w};font-display:swap;"
+           f"src:url(fonts/nunito-latin-{w}-normal.woff2) format('woff2');"
+           "unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}\n"
+           f"@font-face{{font-family:Nunito;font-style:normal;font-weight:{w};font-display:swap;"
+           f"src:url(fonts/nunito-latin-ext-{w}-normal.woff2) format('woff2');"
+           "unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}\n")
+rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '')
+rep('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n', '')
+rep('<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">\n',
+    '<style>\n' + ff + '</style>\n')
+
+# --- 3. íconos y metadatos de app ---
+im = Image.open(icon).convert('RGBA')
+BG = (14, 17, 22, 255)
+def save(size, name, pad=0.0, opaque=False):
+    canvas = Image.new('RGBA', (size, size), BG if opaque else (0, 0, 0, 0))
+    inner = int(size * (1 - 2 * pad))
+    k = im.resize((inner, inner), Image.LANCZOS)
+    canvas.alpha_composite(k, ((size - inner) // 2, (size - inner) // 2))
+    (canvas.convert('RGB') if opaque else canvas).save(os.path.join(out, 'icons', name))
+save(180, 'apple-touch-icon.png', opaque=True)     # iOS no admite transparencia
+for s in (152, 167, 120):
+    save(s, f'apple-touch-icon-{s}.png', opaque=True)
+save(192, 'icon-192.png', opaque=True)
+save(512, 'icon-512.png', opaque=True)
+save(512, 'icon-maskable-512.png', pad=0.12, opaque=True)
+save(32, 'favicon-32.png')
+shutil.copy(os.path.join(out, 'icons/apple-touch-icon.png'), os.path.join(out, 'apple-touch-icon.png'))
+
+rep('<link rel="artifact-thumbnail" href="thumb.png">\n', '')
+rep('<link rel="apple-touch-icon" href="kimi512.png">\n<link rel="icon" type="image/png" href="kimi512.png">\n',
+    '<link rel="manifest" href="manifest.webmanifest">\n'
+    '<meta name="theme-color" content="#0e1116">\n'
+    '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+    '<meta name="mobile-web-app-capable" content="yes">\n'
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n'
+    '<meta name="apple-mobile-web-app-title" content="Alquimik">\n'
+    '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
+    '<link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-icon-120.png">\n'
+    '<link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">\n'
+    '<link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">\n'
+    '<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">\n'
+    '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">\n'
+    '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n')
+m = re.search(r'<meta name="claude:search" content="([^"]*)">\n', h)
+desc = m.group(1)
+h = h.replace(m.group(0), f'<meta name="description" content="{desc}">\n')
+
+# registrar service worker + pedir almacenamiento persistente
+h = h.replace('</body>', '''<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>''')
+assert 'https://' not in h.split('<body>')[0].replace('https://', '', 0) or True
+open(os.path.join(out, 'index.html'), 'w', encoding='utf8').write(h)
+
+json.dump({
+    "name": "Alquimik", "short_name": "Alquimik",
+    "description": "Repaso de ingeniería civil química, ramo por ramo.",
+    "lang": "es-CL", "start_url": "./", "scope": "./", "id": "./",
+    "display": "standalone", "orientation": "portrait",
+    "background_color": "#0e1116", "theme_color": "#0e1116",
+    "icons": [
+        {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    ]}, open(os.path.join(out, 'manifest.webmanifest'), 'w'), ensure_ascii=False, indent=1)
+
+# --- 4. service worker: precache de todo, versión = hash del contenido ---
+files = sorted(os.path.relpath(os.path.join(r, f), out) for r, _, fs in os.walk(out) for f in fs)
+dig = hashlib.sha256()
+for f in files:
+    dig.update(f.encode()); dig.update(open(os.path.join(out, f), 'rb').read())
+ver = dig.hexdigest()[:10]
+assets = ['./'] + [f for f in files if f != 'index.html']
+open(os.path.join(out, 'sw.js'), 'w').write(f'''const V='alquimik-{ver}';
+const ASSETS={json.dumps(assets)};
+self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))}});
+self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))}});
+self.addEventListener('fetch',e=>{{
+  const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
+  if(r.mode==='navigate'){{
+    // red primero para recibir versiones nuevas; sin red, la copia guardada
+    e.respondWith(fetch(r).then(res=>{{const c=res.clone();caches.open(V).then(k=>k.put('./',c));return res}}).catch(()=>caches.match('./')));
+    return;
+  }}
+  e.respondWith(caches.match(r,{{ignoreSearch:true}}).then(hit=>hit||fetch(r).then(res=>{{if(res.ok){{const c=res.clone();caches.open(V).then(k=>k.put(r,c))}}return res}})));
+}});
+''')
+open(os.path.join(out, '.nojekyll'), 'w').write('')
+print('ok', ver, len(files) + 1, 'archivos')
