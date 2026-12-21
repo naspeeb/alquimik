@@ -6,7 +6,14 @@ const markSeen=qs=>{qs.forEach(q=>{if(q&&q.id&&!q.guided&&!q.gn)SEEN[q.id]=(SEEN
 /* menos vistas primero; entre iguales, al azar */
 const fresh1=a=>shuf(a).sort((x,y)=>seenN(x)-seenN(y));
 function buildTest(L){
-  if(L.guided)return buildTest0(L);
+  if(L.guided){
+    /* dos problemas distintos entre el original y los nuevos del ramo, priorizando los menos vistos */
+    const fns=[L.guided,...(GX[L.t]||[])].map((f,i)=>({f,k:'g:'+L.t+':'+i}));
+    const two=shuf(fns).sort((a,b)=>(SEEN[a.k]||0)-(SEEN[b.k]||0)).slice(0,2);
+    two.forEach(x=>SEEN[x.k]=(SEEN[x.k]||0)+1);try{localStorage.setItem(SEENK,JSON.stringify(SEEN))}catch(e){}
+    const out=[];two.forEach((x,r)=>{const p=x.f();p.steps.forEach((s,k)=>out.push({id:uid('guia'),topic:L.t,guided:true,scenario:`Ejercicio ${r+1} · paso ${k+1} de ${p.steps.length}\n${p.st}`,q:s.q,choices:s.choices,exp:s.exp}))});
+    return out;
+  }
   const u=UNITS.find(u=>u.t===L.t)||{ls:[]};
   const n=L.boss?10:7, ids=L.boss?L.ids:[L.id], nW=L.boss?3:2;
   const pool=[...BANK,...CAZA].filter(q=>ids.includes(q.l));
@@ -32,3 +39,5 @@ function buildTest(L){
   markSeen(out);
   return shuf(out);
 }
+/* el nivel guiado ya no es un solo problema: título genérico */
+[...UNITS.flatMap(u=>u.ls),...LESSONS].forEach(l=>{if(l.guided){l.n='Ejercicio guiado';const c=l.teach&&l.teach[0];if(c&&c.h==='Plan de ataque')c.h='Plan de ataque (un ejemplo)'}});

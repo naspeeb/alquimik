@@ -40,7 +40,7 @@ assert 'cloudSave' not in jsx and 'cloudLoad' not in jsx
 HERE = os.path.dirname(os.path.abspath(__file__))
 assert jsx.count('function buildTest(L){') == 1 and jsx.count('const EXIG=0.5;') == 1
 jsx = jsx.replace('function buildTest(L){', 'function buildTest0(L){')
-jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'random.js')).read() + 'const EXIG=0.5;')
+jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'guided_more.js')).read() + open(os.path.join(HERE, 'random.js')).read() + 'const EXIG=0.5;')
 
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
