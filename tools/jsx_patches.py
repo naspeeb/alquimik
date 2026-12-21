@@ -107,3 +107,9 @@ P+=[
  ("<p className=\"note\">Tu progreso queda guardado en este navegador.</p>",
   "<p className=\"note\">Tu progreso queda guardado en este navegador.<br/><span className=\"appver\">Versión {APP_VER} · build {APP_BUILD}</span></p>"),
 ]
+
+# Actualización automática: recargar cuando no hay lección en curso
+P+=[
+ ("  const [view,setView]=useState('tabs');",
+  "  const [view,setView]=useState('tabs');useEffect(()=>{window.__busy=view!=='tabs';if(view==='tabs'&&window.__swReady)window.__swReady()},[view]);"),
+]

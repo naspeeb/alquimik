@@ -298,7 +298,7 @@ h1,h2,h3,p{margin:0}
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 
-<script src="app.js"></script>
+<script src="app.js?v=3d76e970d3"></script>
 
 <style>
 /* zona segura arriba (notch / Dynamic Island) en todas las pantallas */
@@ -382,7 +382,10 @@ b[style*="var(--bad)"]{color:#c63a2e!important}
 }
 </style>
 <script>
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){addEventListener('load',()=>{const sw=navigator.serviceWorker;let had=!!sw.controller,pend=false;const go=()=>location.reload();
+sw.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(window.__busy)pend=true;else go()});
+window.__swReady=()=>{if(pend)go()};
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});setInterval(up,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});addEventListener('online',up)}).catch(()=>{})})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 </body>

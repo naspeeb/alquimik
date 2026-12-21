@@ -47,7 +47,7 @@ import jsx_patches
 jsx = jsx_patches.apply(jsx)
 import datetime as _dt
 _ver = open(os.path.join(HERE, 'VERSION')).read().strip()
-_bid = _dt.datetime.utcnow().strftime('%Y%m%d') + '.' + hashlib.sha256(jsx.encode()+b''.join(open(os.path.join(HERE,f),'rb').read() for f in sorted(os.listdir(HERE)) if f.endswith(('.js','.css','.py')))).hexdigest()[:6]
+_bid = _dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d') + '.' + hashlib.sha256(jsx.encode()+b''.join(open(os.path.join(HERE,f),'rb').read() for f in sorted(os.listdir(HERE)) if f.endswith(('.js','.css','.py')))).hexdigest()[:6]
 jsx = jsx.replace('const EXIG=0.5;', f"const APP_VER='{_ver}',APP_BUILD='{_bid}';const EXIG=0.5;", 1)
 jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + open(os.path.join(HERE, 'reac_ortiz.js')).read() + open(os.path.join(HERE, 'plan.js')).read() + open(os.path.join(HERE, 'clean.js')).read() + 'const EXIG=0.5;', 1)
 open('/tmp/app.jsx', 'w').write(jsx)
@@ -55,7 +55,8 @@ subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx
                 '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
                 '--minify', '--target=es2020', '--outfile=' + os.path.join(out, 'app.js')], check=True)
 
-h = h[:a] + '<script src="app.js"></script>\n' + h[b + len('</script>'):]
+APPV = hashlib.sha256(open(os.path.join(out, 'app.js'), 'rb').read()).hexdigest()[:10]
+h = h[:a] + f'<script src="app.js?v={APPV}"></script>\n' + h[b + len('</script>'):]
 
 # --- 2. librerías locales ---
 for lib, f in (('react', 'react.production.min.js'), ('react-dom', 'react-dom.production.min.js')):
@@ -126,7 +127,10 @@ h = h.replace(m.group(0), f'<meta name="description" content="{desc}">\n')
 
 # registrar service worker + pedir almacenamiento persistente
 h = h.replace('</body>', '''<script>
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){addEventListener('load',()=>{const sw=navigator.serviceWorker;let had=!!sw.controller,pend=false;const go=()=>location.reload();
+sw.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(window.__busy)pend=true;else go()});
+window.__swReady=()=>{if(pend)go()};
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});setInterval(up,15*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});addEventListener('online',up)}).catch(()=>{})})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 </body>''')
@@ -151,19 +155,19 @@ dig = hashlib.sha256()
 for f in files:
     dig.update(f.encode()); dig.update(open(os.path.join(out, f), 'rb').read())
 ver = dig.hexdigest()[:10]
-assets = ['./'] + [f for f in files if f != 'index.html']
+assets = ['./'] + [(f + '?v=' + APPV if f == 'app.js' else f) for f in files if f != 'index.html']
 open(os.path.join(out, 'sw.js'), 'w').write(f'''const V='alquimik-{ver}';
 const ASSETS={json.dumps(assets)};
-self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))}});
+self.addEventListener('install',e=>{{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{{cache:'reload'}})))).then(()=>self.skipWaiting()))}});
 self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))}});
 self.addEventListener('fetch',e=>{{
   const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
   if(r.mode==='navigate'){{
     // red primero para recibir versiones nuevas; sin red, la copia guardada
-    e.respondWith(fetch(r).then(res=>{{const c=res.clone();caches.open(V).then(k=>k.put('./',c));return res}}).catch(()=>caches.match('./')));
+    e.respondWith(fetch(r.url,{{cache:'no-cache',credentials:'same-origin'}}).then(res=>{{const c=res.clone();caches.open(V).then(k=>k.put('./',c));return res}}).catch(()=>caches.match('./')));
     return;
   }}
-  e.respondWith(caches.match(r,{{ignoreSearch:true}}).then(hit=>hit||fetch(r).then(res=>{{if(res.ok){{const c=res.clone();caches.open(V).then(k=>k.put(r,c))}}return res}})));
+  e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{{if(res.ok){{const c=res.clone();caches.open(V).then(k=>k.put(r,c))}}return res}})));
 }});
 ''')
 open(os.path.join(out, '.nojekyll'), 'w').write('')
