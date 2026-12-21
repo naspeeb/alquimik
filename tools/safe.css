@@ -4,3 +4,4 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .top{top:env(safe-area-inset-top);padding-top:0}
 .lbar{position:sticky;top:env(safe-area-inset-top);z-index:7;background:var(--bg)}
 .ovl{padding-top:calc(16px + env(safe-area-inset-top))}
+.ptimer{flex:none;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}

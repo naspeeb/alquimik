@@ -6,6 +6,8 @@ const markSeen=qs=>{qs.forEach(q=>{if(q&&q.id&&!q.guided&&!q.gn)SEEN[q.id]=(SEEN
 /* menos vistas primero; entre iguales, al azar */
 const fresh1=a=>shuf(a).sort((x,y)=>seenN(x)-seenN(y));
 function buildTest(L){
+  if(L.prueba){const qs=fresh1(L.pool).slice(0,L.nq).map(r=>({id:r.id,topic:L.t,q:r[0],choices:[r[1],...r[2]],exp:r[3]+' Fuente: '+r[4]+'.'}));markSeen(qs);return shuf(qs)}
+  if(L.integ){const p=L.f();return p.steps.map((s,k)=>({id:uid('int'),topic:L.t,guided:true,scenario:`Paso ${k+1} de ${p.steps.length}\n${p.st}`,q:s.q,choices:s.choices,exp:s.exp}))}
   if(L.guided){
     /* dos problemas distintos entre el original y los nuevos del ramo, priorizando los menos vistos */
     const fns=[L.guided,...(GX[L.t]||[])].map((f,i)=>({f,k:'g:'+L.t+':'+i}));
