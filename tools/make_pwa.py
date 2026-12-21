@@ -96,7 +96,7 @@ shutil.copy(os.path.join(out, 'icons/apple-touch-icon.png'), os.path.join(out, '
 rep('<link rel="artifact-thumbnail" href="thumb.png">\n', '')
 # modo claro/oscuro según el dispositivo
 rep(':root{color-scheme:dark;', ':root{color-scheme:light dark;')
-h = h.replace('</body>', '<style>\n' + open(os.path.join(HERE, 'light.css')).read() + '</style>\n</body>', 1)
+h = h.replace('</body>', '<style>\n' + open(os.path.join(HERE, 'safe.css')).read() + open(os.path.join(HERE, 'light.css')).read() + '</style>\n</body>', 1)
 rep('<link rel="apple-touch-icon" href="kimi512.png">\n<link rel="icon" type="image/png" href="kimi512.png">\n',
     '<link rel="manifest" href="manifest.webmanifest">\n'
     '<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">\n'

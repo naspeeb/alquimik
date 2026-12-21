@@ -1,0 +1,6 @@
+/* zona segura arriba (notch / Dynamic Island) en todas las pantallas */
+#root{padding-top:env(safe-area-inset-top)}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:60;pointer-events:none}
+.top{top:env(safe-area-inset-top);padding-top:0}
+.lbar{position:sticky;top:env(safe-area-inset-top);z-index:7;background:var(--bg)}
+.ovl{padding-top:calc(16px + env(safe-area-inset-top))}
