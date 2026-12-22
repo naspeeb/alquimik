@@ -107,10 +107,14 @@ function integPatch(){
   SQ('Si se busca más conversión en un reactor adiabático exotérmico, ¿qué pasa con la temperatura de salida?',['Sube, porque se libera más calor','Baja','No cambia','Vuelve a la temperatura de entrada'],'T de salida crece linealmente con la conversión.')],
  };
  const EXTRA={'int-cstr':{t:'prev',s:0},'int-reciclo':{t:'cp',s:0},'int-bomba':{t:'ctrl',s:0},'int-cobre':{t:'prev',s:0}};
+ /* si están el ramo base y el que lo amplía, queda solo el mayor */
+ const MAYOR={bme:'cp',reac:'rq2',fing:'bme',tg:'tq'};
  INTEG.forEach(I=>{
   if(NC[I.id])I.nc=NC[I.id];
   const X=EXTRA[I.id];
   if(X&&!I.ramos.includes(X.t)){I.ramos=[...I.ramos,X.t];const f0=I.f,q=NC[I.id][X.s];I.f=(...a)=>{const p=f0(...a);return {...p,steps:[...p.steps,q]}};
    I.idea='Un problema real casi nunca es de un solo ramo: el resultado de un cálculo es el dato del siguiente. '+I.ramos.map(t=>TOP[t]?TOP[t].n:t).join(', ')+'.'}
+  const r=I.ramos.filter(t=>!(MAYOR[t]&&I.ramos.includes(MAYOR[t])));
+  if(r.length!==I.ramos.length){I.ramos=r;I.idea='Un problema real casi nunca es de un solo ramo: el resultado de un cálculo es el dato del siguiente. '+r.map(t=>TOP[t]?TOP[t].n:t).join(', ')+'.'}
  });
 }
