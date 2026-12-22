@@ -457,3 +457,21 @@ P+=[
  ("<b>Quiz de vidas</b><span>10 preguntas de los ramos elegidos abajo.",
   "<b>Quiz de vidas</b><span>10 preguntas de lecciones que ya jugaste, partiendo por los temas de tus fallos."),
 ]
+
+# ---- desafío con tiempo por pregunta y apoyo visual ----
+P+=[
+ ("const choose=i=>{if(ans)return;const ok=cur.order[i]===0;const g=grade(ok,cur.q.choices[cur.order[i]]);",
+  "const choose=i=>{if(ans)return;const ok=i>=0&&cur.order[i]===0;const g=grade(ok,i<0?'Sin responder (se acabó el tiempo)':cur.q.choices[cur.order[i]]);"),
+ ("setAns({pick:i,ok,...g,praise:pick(PRAISE),...rx,lost})};",
+  "setAns({pick:i,ok,...g,praise:pick(PRAISE),...rx,lost,tout:i<0})};"),
+ ("ans.flash?'A la lista de fallos':'Ojo con esta'",
+  "ans.tout?'Se acabó el tiempo':ans.flash?'A la lista de fallos':'Ojo con esta'"),
+ ("  const startVidas=t=>{",
+  "  useEffect(()=>{if(view!=='play'||mode!=='reto'||!cur||ans||!reto||reto.done||reto.lobby||reto.intro||reto.setup)return;const ms=retoTime(cur.q)*1000-(Date.now()-cur.t0);const id=setTimeout(()=>choose(-1),Math.max(0,ms));return ()=>clearTimeout(id)},[cur&&cur.t0,!!ans,mode,view]);\n  const startVidas=t=>{"),
+ ("        {mode==='quiz'&&<div className={'timer'+(ans?' stop':'')} key={cur.t0}><i/></div>}",
+  "        {mode==='reto'&&<RetoTimer key={cur.t0} T={retoTime(cur.q)} t0={cur.t0} stop={!!ans}/>}\n        {mode==='quiz'&&<div className={'timer'+(ans?' stop':'')} key={cur.t0}><i/></div>}"),
+ ("</div>):<>{QCard()}{Opts()}</>}",
+  "</div>):<>{QCard()}{mode==='reto'&&reto&&reto.calc===false&&<RetoVis q={cur.q}/>}{Opts()}</>}"),
+ ("Preguntas de {scope}. {LV?",
+  "Preguntas de {scope}. Cada pregunta tiene su propio tiempo según lo larga que es; si se acaba, cuenta como mala.{reto.calc===false?' Algunas traen apoyo visual.':''} {LV?"),
+]

@@ -86,3 +86,7 @@
 .simbt{display:flex;gap:8px;margin-top:8px}.simbt .btn{flex:1;min-height:44px}
 .sim .chips{margin:6px 0}
 @media (prefers-reduced-motion:reduce){.flowd{animation:none}}
+/* desafío: tiempo y apoyo visual */
+.rtimer{display:flex;align-items:center;gap:10px;margin:0 0 12px}.rtimer span{flex:1;height:8px;border-radius:6px;background:var(--line,#e3e7ee);overflow:hidden}.rtimer i{display:block;height:100%;background:#4f8cff;border-radius:6px;transition:width .25s linear}
+.rtimer b{font-size:14px;min-width:56px;text-align:right;color:var(--mu)}.rtimer.hot i{background:#ef476f}.rtimer.hot b{color:#ef476f}.rtimer.stop{opacity:.5}
+.rvis{margin:4px 0 12px}.rvb{margin-top:10px;padding:12px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e3e7ee)}.rvb .nh{display:block;margin-bottom:6px}
