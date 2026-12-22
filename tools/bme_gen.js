@@ -94,3 +94,10 @@ GX.reac=(GX.reac||[]).concat([()=>{const ctl=pick(['ceniza','reacción']),tau=rn
    SN(`¿Qué fracción t/τ corresponde a X = ${nf(X,1)}?`,f,[X,1-Math.pow(1-X,1/3)===f?1-3*Math.pow(1-X,2/3)+2*(1-X):1-Math.pow(1-X,1/3),X*X],'',3,ctl==='ceniza'?'t/τ = 1 − 3(1 − X)^(2/3) + 2(1 − X).':'t/τ = 1 − (1 − X)^(1/3).'),
    SN(`¿Tiempo para llegar a X = ${nf(X,1)}?`,t,[X*tau,t*2,tau-t],'min',1,'t = (t/τ)·τ.'),
    SN(`Si se muelen las partículas a 1/${k} del tamaño, ¿nuevo tiempo de conversión completa?`,tau2,[tau/k===tau2?tau/(k*k):tau/k,tau,tau*k],'min',1,ctl==='ceniza'?'τ ∝ R².':'τ ∝ R.')]}}]);
+GX.num=(GX.num||[]).concat([()=>{const x0=pick([0.5,0.8,1,1.2]),v0=pick([0.2,0.4,0.5,-0.3]),h=pick([0.1,0.2,0.25]),c=pick([0.02,0.03,0.05]),y0=1;const g=(y,u,v)=>c+u/y;
+  const u1=x0+h*v0,v1=v0+h*g(y0,x0,v0),u2=u1+h*v1,v2=v1+h*g(y0+h,u1,v1);
+  return {st:`Resuelve x″ = ${nf(c,2)} + x/y con Euler y paso h = ${h}, partiendo de y = 1 con x(1) = ${x0} y x′(1) = ${v0}.`,steps:[
+   SQ('¿Cómo se transforma la EDO?',['u = x, v = x′: u′ = v y v′ = '+nf(c,2)+' + u/y','u′ = '+nf(c,2)+' + u/y y v′ = u','Se integra dos veces directamente','x′ = '+nf(c,2)+' + x/y'],'Una EDO de 2° orden pasa a dos de 1° orden.'),
+   SN('¿u en y = 1 + h?',u1,[x0+h*g(y0,x0,v0),x0+v0,u1+h],'',4,'u₁ = u₀ + h·v₀.'),
+   SN('¿v en y = 1 + h?',v1,[v0+g(y0,x0,v0),v0+h*c,v1+h],'',4,'v₁ = v₀ + h·(c + u₀/y₀), con los valores viejos.'),
+   SN('¿x en y = 1 + 2h?',u2,[u1+h*v0,u2+h*h,u1+v1],'',4,'u₂ = u₁ + h·v₁.')]}}]);
