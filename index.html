@@ -295,10 +295,12 @@ h1,h2,h3,p{margin:0}
 .cierre.miss{--c:#ff6b5e}.mrow{border-top:1px solid var(--ln);padding:10px 0 4px}.mrow:first-of-type{border-top:0}.mrow .qq{font-weight:800;font-size:15px}.mrow .c{color:var(--ok);font-weight:800;font-size:15px;margin-top:4px}.mrow .e{color:var(--mu);font-size:14px;margin-top:2px}
 .enfc{border-color:color-mix(in srgb,#c792ff 55%,transparent)}.elist{margin:0;padding-left:18px}.elist li{font-size:15px;line-height:1.45;margin:3px 0}
 </style>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="vendor/katex/katex.min.js"></script>
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 
-<script src="app.js?v=61c9f745af"></script>
+<script src="app.js?v=e3422f2e4f"></script>
 
 <style>
 /* zona segura arriba (notch / Dynamic Island) en todas las pantallas */
@@ -383,6 +385,14 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .livebar i{position:absolute;left:0;bottom:0;height:3px;background:#4f8cff;transition:width .4s}.livebar .lvok{font-weight:900;color:var(--ok)}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}.qrsvg{border-radius:12px;background:#fff;padding:4px}.qrbox small{color:var(--mu)}
 .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:12px}
+/* lecciones legibles */
+.body p{margin:0 0 10px;line-height:1.55}.body p:last-child{margin-bottom:0}
+.body p.ej{border-left:3px solid var(--ac,#3ddc97);padding:6px 10px;background:color-mix(in srgb, var(--ac,#3ddc97) 8%, transparent);border-radius:0 8px 8px 0}
+.body ol{margin:6px 0 10px;padding-left:22px}.body ol li{margin:4px 0;line-height:1.5}
+.body sub{font-size:.75em}
+.fx .fxk{overflow-x:auto;overflow-y:hidden;padding:4px 0;font-size:1.08em}.fx .fxk+.fxk{border-top:1px dashed color-mix(in srgb, currentColor 20%, transparent)}
+.fx .katex{color:inherit}
+.body .mi .katex{font-size:1.05em}
 @media (prefers-color-scheme: light){
 :root{color-scheme:light;--bg:#f4f6fa;--s1:#ffffff;--s2:#e9edf3;--ln:#d5dce6;--ink:#17202c;--mu:#5d6b7c;--ok:#2bc483;--okd:#1c9a64;--bad:#f0584b;--badd:#b8443a;--xp:#ffbf1f;--pri:#3d7bf0;--prid:#2f62c4}
 .hero{background:linear-gradient(160deg,#ffffff,#eef2f8)}

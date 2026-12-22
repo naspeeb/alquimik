@@ -73,3 +73,11 @@
 .livebar i{position:absolute;left:0;bottom:0;height:3px;background:#4f8cff;transition:width .4s}.livebar .lvok{font-weight:900;color:var(--ok)}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}.qrsvg{border-radius:12px;background:#fff;padding:4px}.qrbox small{color:var(--mu)}
 .tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:12px}
+/* lecciones legibles */
+.body p{margin:0 0 10px;line-height:1.55}.body p:last-child{margin-bottom:0}
+.body p.ej{border-left:3px solid var(--ac,#3ddc97);padding:6px 10px;background:color-mix(in srgb, var(--ac,#3ddc97) 8%, transparent);border-radius:0 8px 8px 0}
+.body ol{margin:6px 0 10px;padding-left:22px}.body ol li{margin:4px 0;line-height:1.5}
+.body sub{font-size:.75em}
+.fx .fxk{overflow-x:auto;overflow-y:hidden;padding:4px 0;font-size:1.08em}.fx .fxk+.fxk{border-top:1px dashed color-mix(in srgb, currentColor 20%, transparent)}
+.fx .katex{color:inherit}
+.body .mi .katex{font-size:1.05em}

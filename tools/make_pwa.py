@@ -45,12 +45,17 @@ jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'guided_more.js')).
 sys.path.insert(0, HERE)
 import jsx_patches
 jsx = jsx_patches.apply(jsx)
+# lecciones legibles: cuerpo en párrafos y fórmulas con KaTeX
+for _a, _b in (('<p>{pc.b}</p>', '<Body t={pc.b}/>'), ('<p>{c.b}</p>', '<Body t={c.b}/>'),
+               ('{pc.f&&<div className="fx">{pc.f}</div>}', '{pc.f&&<Fx f={pc.f}/>}'), ('{c.f&&<div className="fx">{c.f}</div>}', '{c.f&&<Fx f={c.f}/>}')):
+    assert _a in jsx, _a
+    jsx = jsx.replace(_a, _b)
 import datetime as _dt
 _ver = open(os.path.join(HERE, 'VERSION')).read().strip()
 _bid = _dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d') + '.' + hashlib.sha256(jsx.encode()+b''.join(open(os.path.join(HERE,f),'rb').read() for f in sorted(os.listdir(HERE)) if f.endswith(('.js','.css','.py')))).hexdigest()[:6]
 jsx = jsx.replace('const EXIG=0.5;', f"const APP_VER='{_ver}',APP_BUILD='{_bid}';const EXIG=0.5;", 1)
 jsx = jsx.replace('const LESSONS = UNITS.flatMap', open(os.path.join(HERE, 'newu.js')).read() + open(os.path.join(HERE, 'fing.js')).read() + open(os.path.join(HERE, 'bme_more.js')).read() + open(os.path.join(HERE, 'prev_more.js')).read() + open(os.path.join(HERE, 'mf_more.js')).read() + open(os.path.join(HERE, 'amb_more.js')).read() + open(os.path.join(HERE, 'opu_more.js')).read() + open(os.path.join(HERE, 'tg_more.js')).read() + open(os.path.join(HERE, 'reac_more.js')).read() + open(os.path.join(HERE, 'num_more.js')).read() + open(os.path.join(HERE, 'dpp_more.js')).read() + open(os.path.join(HERE, 'eco_more.js')).read() + open(os.path.join(HERE, 'tm_more.js')).read() + open(os.path.join(HERE, 'tc_more.js')).read() + open(os.path.join(HERE, 'cp_more.js')).read() + 'const LESSONS = UNITS.flatMap', 1)
-jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + open(os.path.join(HERE, 'reac_ortiz.js')).read() + open(os.path.join(HERE, 'bme_gen.js')).read() + open(os.path.join(HERE, 'plan.js')).read() + open(os.path.join(HERE, 'motiv.js')).read() + open(os.path.join(HERE, 'qrlib.js')).read() + open(os.path.join(HERE, 'rank.js')).read() + open(os.path.join(HERE, 'dg_fix.js')).read() + open(os.path.join(HERE, 'clean.js')).read() + open(os.path.join(HERE, 'selfsuf.js')).read() + 'const EXIG=0.5;', 1)
+jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + open(os.path.join(HERE, 'reac_ortiz.js')).read() + open(os.path.join(HERE, 'bme_gen.js')).read() + open(os.path.join(HERE, 'plan.js')).read() + open(os.path.join(HERE, 'motiv.js')).read() + open(os.path.join(HERE, 'qrlib.js')).read() + open(os.path.join(HERE, 'rank.js')).read() + open(os.path.join(HERE, 'dg_fix.js')).read() + open(os.path.join(HERE, 'clean.js')).read() + open(os.path.join(HERE, 'selfsuf.js')).read() + open(os.path.join(HERE, 'tex.js')).read() + 'const EXIG=0.5;', 1)
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
                 '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
@@ -67,6 +72,17 @@ rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>',
     '<script src="vendor/react-dom.production.min.js"></script>')
 rep('<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>', '')
+
+# KaTeX local (fórmulas)
+os.makedirs(os.path.join(out, 'vendor', 'katex', 'fonts'), exist_ok=True)
+shutil.copy(os.path.join(NM, 'katex/dist/katex.min.js'), os.path.join(out, 'vendor', 'katex', 'katex.min.js'))
+_kc = open(os.path.join(NM, 'katex/dist/katex.min.css')).read()
+_kc = re.sub(r',url\(fonts/[^)]+\.(woff|ttf)\) format\("(woff|truetype)"\)', '', _kc)
+open(os.path.join(out, 'vendor', 'katex', 'katex.min.css'), 'w').write(_kc)
+for _f in os.listdir(os.path.join(NM, 'katex/dist/fonts')):
+    if _f.endswith('.woff2'):
+        shutil.copy(os.path.join(NM, 'katex/dist/fonts', _f), os.path.join(out, 'vendor', 'katex', 'fonts', _f))
+h = h.replace('<script src="vendor/react.production.min.js"></script>', '<link rel="stylesheet" href="vendor/katex/katex.min.css">\n<script src="vendor/katex/katex.min.js"></script>\n<script src="vendor/react.production.min.js"></script>', 1)
 
 # fuente Nunito local
 ff = ''
