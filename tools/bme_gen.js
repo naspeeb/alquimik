@@ -200,3 +200,21 @@ GX.elec=(GX.elec||[]).concat([()=>{const n=pick([1,2]),km=pick([1,2,5])*1e-5,C0=
   SN('¿Corriente inicial?',I,[iL,I*2,iL/A],'A',2,'I = i_L·A.'),
   SN('¿Tiempo necesario?',t,[t*2,V/1000/(km*A)*(1-f)/3600,t/2],'h',2,'C = C₀·exp(−k_m·A·t/V) → t = (V/(k_m·A))·ln(C₀/C).'),
   SQ('Para acortar ese tiempo, lo más efectivo es:',['Aumentar k_m (más agitación) o el área del cátodo','Subir el voltaje sobre el límite','Bajar la temperatura','Usar menos electrolito'],'A corriente límite manda el transporte de masa.')]}}]);
+/* Cálculo de Procesos: combustión con exceso y reciclo con purga */
+GX.cp=(GX.cp||[]).concat([
+ ()=>{const F=100,ex=pick([10,20,25,30,50]),X=pick([0.8,0.9,0.95,1]);const O2t=2*F,O2=O2t*(1+ex/100),N2=O2*3.76,xi=X*F,CH4=F-xi,CO2=xi,H2O=2*xi,O2s=O2-2*xi,tot=CH4+CO2+H2O+O2s+N2,dry=tot-H2O;
+  return {st:`Se queman 100 mol/h de metano (CH₄ + 2O₂ → CO₂ + 2H₂O) con ${ex} % de aire en exceso (21 % O₂, 79 % N₂). La conversión del metano es ${Math.round(X*100)} %.`,steps:[
+   SN('¿O₂ teórico?',O2t,[F,O2,O2t*1.5],'mol/h',0,'2 mol de O₂ por mol de CH₄, hasta CO₂.'),
+   SN('¿O₂ alimentado?',O2,[O2t,O2/0.21,O2t*ex/100],'mol/h',0,'Teórico × (1 + exceso).'),
+   SN('¿N₂ alimentado?',N2,[O2*0.79,O2/0.21,N2/2],'mol/h',0,'3,76 mol de N₂ por mol de O₂.'),
+   SN('¿O₂ en los gases de salida?',O2s,[O2-xi,O2,O2s+xi],'mol/h',1,'O₂ alimentado − 2ξ, con ξ = X·100.'),
+   SN('¿Fracción de CO₂ en base seca?',CO2/dry,[CO2/tot,CO2/(dry+N2),CO2/(CO2+H2O)],'',4,'Sin el agua: CO₂/(CH₄ + CO₂ + O₂ + N₂).')]}},
+ ()=>{const F=100,yI=pick([0.005,0.01,0.02]),Xp=pick([0.15,0.2,0.25]),yIr=pick([0.05,0.08,0.1]);
+  const P=F*yI/yIr,A=F*(1-yI),Ap=P*(1-yIr),Prod=A-Ap,R_in=Prod/Xp,Rr=R_in-A,R=Rr/(1-yIr)-0;
+  return {st:`Una síntesis recibe 100 mol/h de alimentación fresca con ${nf(yI*100,1)} % de inerte y el resto reactivo (A → P). El producto se separa por completo y el resto se recicla; se purga una parte para que el reciclo tenga ${Math.round(yIr*100)} % de inerte. La conversión por paso es ${Math.round(Xp*100)} %. Supón que el reciclo y la purga solo llevan A e inerte.`,steps:[
+   SQ('¿Por dónde empiezas?',['Por el proceso completo: el inerte que entra sale todo por la purga','Por el reactor','Por el separador','Suponiendo purga cero'],'En el sistema global el reciclo no aparece.'),
+   SN('¿Flujo de purga?',P,[F*yI,P*2,F*yIr],'mol/h',2,'Balance de inerte: 100·y_I = P·y_I,reciclo.'),
+   SN('¿A que se pierde por la purga?',Ap,[P,Ap*2,A-Ap],'mol/h',2,'P·(1 − y_I,reciclo).'),
+   SN('¿Conversión global de A?',Prod/A,[Xp,1,Ap/A],'',3,'(A fresco − A purgado)/A fresco.'),
+   SN('¿A que entra al reactor por paso?',R_in,[A,Prod,R_in*Xp],'mol/h',1,'Lo que reacciona por paso = X_p·(A al reactor).')]}}
+]);
