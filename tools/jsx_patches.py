@@ -39,7 +39,7 @@ P+=[
  ("if(L.boss){const qs=buildTest(L);setLes({L,phase:'test',qs,i:0,ok:0,xp:0,step:0,miss:[],end:L.prueba?Date.now()+L.min*60000:0});setView('lesson');show(qs[0])}",
   "if(L.boss&&!L.prueba&&!L.integ){setLes({L,phase:'calc',step:0});setView('lesson')}else if(L.boss){const qs=buildTest(L);setLes({L,phase:'test',qs,i:0,ok:0,xp:0,step:0,miss:[],end:L.prueba?Date.now()+L.min*60000:0});setView('lesson');show(qs[0])}"),
  ("const toTest=()=>{const qs=buildTest(les.L);const rv=fallos.filter(e=>e.q.topic===les.L.t&&e.q.l!==les.L.id&&!qs.some(q=>q.id===e.q.id));if(rv.length&&qs.length>4)qs[qs.length-1]={...pick(rv).q,review:true};setLes(l=>({...l,phase:'test',qs,i:0,ok:0,xp:0,miss:[]}));show(qs[0])};",
-  "const toTest=()=>{setTrapOpen(false);setLes(l=>({...l,phase:'calc'}))};const runTest=calc=>{saveCalc(calc);const qs=buildTest(les.L,calc);const rv=fallos.filter(e=>e.q.topic===les.L.t&&e.q.l!==les.L.id&&!qs.some(q=>q.id===e.q.id)&&(calc||!isCalcQ(e.q)));if(!les.L.boss&&rv.length&&qs.length>4)qs[qs.length-1]={...pick(rv).q,review:true};setLes(l=>({...l,phase:'test',qs,i:0,ok:0,xp:0,miss:[],end:0,calc}));show(qs[0])};"),
+  "const toTest=()=>{setTrapOpen(false);setLes(l=>({...l,phase:'calc'}))};const runTest=calc=>{saveCalc(calc);const qs=buildTest(les.L,calc);const rv=fallos.filter(e=>isDue(e)&&e.q.topic===les.L.t&&e.q.l!==les.L.id&&!qs.some(q=>q.id===e.q.id)&&(calc||!isCalcQ(e.q)));if(!les.L.boss&&rv.length&&qs.length>4&&Math.random()<0.3)qs[qs.length-1]={...pick(rv).q,review:true};setLes(l=>({...l,phase:'test',qs,i:0,ok:0,xp:0,miss:[],end:0,calc}));show(qs[0])};"),
  ("const done=les.phase==='teach'?les.step:les.phase==='test'?","const done=les.phase==='teach'?les.step:les.phase==='calc'?nT:les.phase==='test'?"),
  ("    if(les.phase==='test') return (<>",
   """    if(les.phase==='calc'){const last=CALC_LAST!==false;return (<div className="wrap">{head}
@@ -112,4 +112,14 @@ P+=[
 P+=[
  ("  const [view,setView]=useState('tabs');",
   "  const [view,setView]=useState('tabs');useEffect(()=>{window.__busy=view!=='tabs';if(view==='tabs'&&window.__swReady)window.__swReady()},[view]);"),
+]
+
+# Guardado robusto: retomar lección en curso tras cerrar la app (Android mata la app en segundo plano)
+P+=[
+ ("  useEffect(()=>{saveLS(snap.current)},[xp,solved,days,lastDay,fallos,topics,prog,name]);",
+  """  useEffect(()=>{saveLS(snap.current)},[xp,solved,days,lastDay,fallos,topics,prog,name]);
+  useEffect(()=>{const f=()=>{saveLS(snap.current)};const v=()=>{if(document.visibilityState==='hidden')f()};document.addEventListener('visibilitychange',v);addEventListener('pagehide',f);return ()=>{document.removeEventListener('visibilitychange',v);removeEventListener('pagehide',f)}},[]);
+  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(LESK)||'null');if(!s||Date.now()-s.ts>3*864e5)return;const L0=[...LESSONS,...INTEG,...PRUEBAS].find(x=>x.id===s.id);if(!L0)return;
+    setLes({...s.r,L:{...L0,t:s.t||L0.t}});setCur(s.cur||null);setAns(s.ans||null);setView('lesson');setToast('Retomamos tu lección donde la dejaste')}catch(e){}},[]);
+  useEffect(()=>{try{if(view==='lesson'&&les&&les.L&&les.phase!=='result'){const {L,...r}=les;localStorage.setItem(LESK,JSON.stringify({id:L.id,t:L.t,r,cur,ans,ts:Date.now()}))}else if(view!=='lesson'||!les||les.phase==='result')localStorage.removeItem(LESK)}catch(e){}},[view,les,cur,ans]);"""),
 ]

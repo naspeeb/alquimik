@@ -1,3 +1,4 @@
+const LESK='alquimik.les';
 // Mi semestre: el usuario elige ramos y fechas de pruebas; la app arma un plan semanal.
 const PLAN_K='alquimik.plan';
 const loadPlan=()=>{try{const p=JSON.parse(localStorage.getItem(PLAN_K));if(p&&Array.isArray(p.ramos))return {ramos:p.ramos.filter(t=>TOP[t]),ev:p.ev||{},only:!!p.only}}catch(e){}return {ramos:[],ev:{},only:false}};
