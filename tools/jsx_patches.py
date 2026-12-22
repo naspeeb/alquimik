@@ -58,7 +58,7 @@ P+=[
 ]
 
 P+=[
- ("const EVO=[{lv:1,n:'Kimi gotita',c:'#5fb2ea',g:['#e2f4ff','#7cc4f2','#3a8fd0']},{lv:3,n:'Kimi aprendiz',c:'#45d6a0',g:['#dcfff2','#5fe0b0','#1f9e70']},{lv:6,n:'Kimi de laboratorio',c:'#b38cff',g:['#f1e8ff','#c3a3ff','#7d55d6']},{lv:10,n:'Kimi de terreno',c:'#ffa94d',g:['#ffeedd','#ffb766','#d07a2a']},{lv:15,n:'Kimi alquimista',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e']}];","const EVO=[{lv:1,n:'Kimi gotita',c:'#5fb2ea',g:['#e2f4ff','#7cc4f2','#3a8fd0']},{lv:8,n:'Kimi aprendiz',c:'#45d6a0',g:['#dcfff2','#5fe0b0','#1f9e70']},{lv:22,n:'Kimi de laboratorio',c:'#b38cff',g:['#f1e8ff','#c3a3ff','#7d55d6']},{lv:42,n:'Kimi de terreno',c:'#ffa94d',g:['#ffeedd','#ffb766','#d07a2a']},{lv:68,n:'Kimi alquimista',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e']},{lv:96,n:'Kimi profe Carlos Carlesi',c:'#5b8bd6',g:['#eaf2ff','#a9c6f0','#5b8bd6'],cos:'carlesi'},{lv:97,n:'Kimi profe Ernesto Pino',c:'#3cc7cf',g:['#e6fbfc','#9fe6ea','#3aaeb6'],cos:'pino'},{lv:98,n:'Kimi profe Samuel Carrasco',c:'#9aa3b2',g:['#f3f4f7','#c8ced8','#808a9a'],cos:'carrasco'},{lv:99,n:'Kimi profe Rodrigo Ortiz',c:'#d0607a',g:['#fde9ee','#f0a9b8','#c0566e'],cos:'ortiz'},{lv:100,n:'Kimi profe Javier Silva',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e'],cos:'silva'}];"),
+ ("const EVO=[{lv:1,n:'Kimi gotita',c:'#5fb2ea',g:['#e2f4ff','#7cc4f2','#3a8fd0']},{lv:3,n:'Kimi aprendiz',c:'#45d6a0',g:['#dcfff2','#5fe0b0','#1f9e70']},{lv:6,n:'Kimi de laboratorio',c:'#b38cff',g:['#f1e8ff','#c3a3ff','#7d55d6']},{lv:10,n:'Kimi de terreno',c:'#ffa94d',g:['#ffeedd','#ffb766','#d07a2a']},{lv:15,n:'Kimi alquimista',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e']}];","const EVO=[{lv:1,n:'Kimi gotita',c:'#5fb2ea',g:['#e2f4ff','#7cc4f2','#3a8fd0']},{lv:5,n:'Kimi aprendiz',c:'#45d6a0',g:['#dcfff2','#5fe0b0','#1f9e70']},{lv:12,n:'Kimi de laboratorio',c:'#b38cff',g:['#f1e8ff','#c3a3ff','#7d55d6']},{lv:22,n:'Kimi de terreno',c:'#ffa94d',g:['#ffeedd','#ffb766','#d07a2a']},{lv:34,n:'Kimi alquimista',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e']},{lv:46,n:'Kimi profe Carlos Carlesi',c:'#5b8bd6',g:['#eaf2ff','#a9c6f0','#5b8bd6'],cos:'carlesi'},{lv:47,n:'Kimi profe Ernesto Pino',c:'#3cc7cf',g:['#e6fbfc','#9fe6ea','#3aaeb6'],cos:'pino'},{lv:48,n:'Kimi profe Samuel Carrasco',c:'#9aa3b2',g:['#f3f4f7','#c8ced8','#808a9a'],cos:'carrasco'},{lv:49,n:'Kimi profe Rodrigo Ortiz',c:'#d0607a',g:['#fde9ee','#f0a9b8','#c0566e'],cos:'ortiz'},{lv:50,n:'Kimi profe Javier Silva',c:'#ffd166',g:['#fff8d6','#ffd773','#c89a1e'],cos:'silva'}];"),
  ("<path d={KBODY} fill=\"none\" stroke={c2} strokeWidth=\"2.5\" strokeLinejoin=\"round\"/>","{E.cos&&COS[E.cos].u(id)}<path d={KBODY} fill=\"none\" stroke={c2} strokeWidth=\"2.5\" strokeLinejoin=\"round\"/>"),
  ("{eyes}{mouth}","{eyes}{mouth}{E.cos&&COS[E.cos].o(id)}"),
  ("const lvl=Math.floor(xp/LV)+1, prc=(xp%LV)/LV*100;","const lvl=lvlOf(xp), prc=lvlFrac(xp)*100;"),
@@ -122,4 +122,62 @@ P+=[
   useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(LESK)||'null');if(!s||Date.now()-s.ts>3*864e5)return;const L0=[...LESSONS,...INTEG,...PRUEBAS].find(x=>x.id===s.id);if(!L0)return;
     setLes({...s.r,L:{...L0,t:s.t||L0.t}});setCur(s.cur||null);setAns(s.ans||null);setView('lesson');setToast('Retomamos tu lección donde la dejaste')}catch(e){}},[]);
   useEffect(()=>{try{if(view==='lesson'&&les&&les.L&&les.phase!=='result'){const {L,...r}=les;localStorage.setItem(LESK,JSON.stringify({id:L.id,t:L.t,r,cur,ans,ts:Date.now()}))}else if(view!=='lesson'||!les||les.phase==='result')localStorage.removeItem(LESK)}catch(e){}},[view,les,cur,ans]);"""),
+]
+
+# Kimi con más expresiones
+P+=[
+ ("const eyes=mood==='ok'?",
+  "const xm=mood;mood=mood==='party'?'ok':(mood==='sad'||mood==='angry')?'bad':mood;\n  const eyes=xm==='angry'?<><path d={`M39 ${ey-10}L54 ${ey-4}M81 ${ey-10}L66 ${ey-4}`} stroke=\"#1d3557\" strokeWidth=\"4\" strokeLinecap=\"round\"/><ellipse cx=\"48\" cy={ey+1} rx=\"4.5\" ry=\"4.5\" fill=\"#1d3557\"/><ellipse cx=\"72\" cy={ey+1} rx=\"4.5\" ry=\"4.5\" fill=\"#1d3557\"/></>:xm==='sad'?<><path d={`M41 ${ey-5}L52 ${ey-9}M79 ${ey-5}L68 ${ey-9}`} stroke=\"#1d3557\" strokeWidth=\"3\" strokeLinecap=\"round\"/><ellipse cx=\"48\" cy={ey+1} rx=\"5\" ry=\"6\" fill=\"#1d3557\"/><ellipse cx=\"72\" cy={ey+1} rx=\"5\" ry=\"6\" fill=\"#1d3557\"/><circle cx=\"50\" cy={ey-1} r=\"1.8\" fill=\"#fff\"/><circle cx=\"74\" cy={ey-1} r=\"1.8\" fill=\"#fff\"/></>:mood==='ok'?"),
+ ("const mouth=mood==='wow'?",
+  "const mouth=xm==='sad'?<path d=\"M51 98q9-9 18 0\" fill=\"none\" stroke=\"#1d3557\" strokeWidth=\"3\" strokeLinecap=\"round\"/>:xm==='angry'?<path d=\"M50 97q10-6 20 0\" fill=\"none\" stroke=\"#1d3557\" strokeWidth=\"3.4\" strokeLinecap=\"round\"/>:xm==='party'?<path d=\"M49 88q11 15 22 0z\" fill=\"#1d3557\" stroke=\"#1d3557\" strokeWidth=\"2\" strokeLinejoin=\"round\"/>:mood==='wow'?"),
+ ("className={'kimi '+mood}","className={'kimi '+xm}"),
+ ("{eyes}{mouth}{E.cos&&COS[E.cos].o(id)}",
+  "{eyes}{mouth}{xm==='sad'&&<g className=\"tears\" fill=\"#8fd3ff\" stroke=\"#3a8fd0\" strokeWidth=\"1\"><path d=\"M45 88q-4 7 0 10q4-3 0-10z\"/><path d=\"M75 88q-4 7 0 10q4-3 0-10z\"/></g>}{xm==='angry'&&<g><ellipse cx=\"38\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ff5a5a\" opacity=\".45\"/><ellipse cx=\"82\" cy=\"92\" rx=\"7\" ry=\"4\" fill=\"#ff5a5a\" opacity=\".45\"/><path d=\"M95 30q4 4 0 8M101 30q-4 4 0 8M94 31q4-4 8 0M94 37q4 4 8 0\" fill=\"none\" stroke=\"#e0393e\" strokeWidth=\"2.6\" strokeLinecap=\"round\"/></g>}{xm==='party'&&<g fill=\"#ffd166\"><path d=\"M14 30l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z\"/><path d=\"M104 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\"/><circle cx=\"20\" cy=\"74\" r=\"2.4\" fill=\"#ff6b9a\"/><circle cx=\"104\" cy=\"58\" r=\"2.4\" fill=\"#4f8cff\"/></g>}{E.cos&&COS[E.cos].o(id)}"),
+]
+
+# Vidas, reacción de Kimi en cada respuesta y test en pausa
+P+=[
+ ("  const [view,setView]=useState('tabs');",
+  "  const [hearts,setHeartsS]=useState(()=>hNow(hLoad()));const setHearts=f=>setHeartsS(h=>{const n=f(hNow(h));hSave(n);return n});\n  useEffect(()=>{const id=setInterval(()=>setHeartsS(h=>{const n=hNow(h);if(n!==h)hSave(n);return n}),15000);return ()=>clearInterval(id)},[]);\n  const [view,setView]=useState('tabs');"),
+ ("    setAns({pick:i,ok,...g,praise:pick(PRAISE)})};",
+  "    const rx=kimiReact({ok,dt:(Date.now()-cur.t0)/1000,combo,repeat:fallos.some(e=>e.q.id===cur.q.id),q:cur.q});let lost=false;\n    if(!ok&&view==='lesson'&&les&&les.phase==='test'&&!les.L.prueba){lost=true;setHearts(h=>({n:Math.max(0,h.n-1),t:h.n>=HMAX?Date.now():h.t}))}\n    if(ok&&view==='play'&&(mode==='retry'||(mode==='quiz'&&(combo+1)%3===0))&&hNow(hearts).n<HMAX){setHearts(h=>({...h,n:Math.min(HMAX,h.n+1)}));g.tags=[...(g.tags||[]),'+1 vida']}\n    setAns({pick:i,ok,...g,praise:pick(PRAISE),...rx,lost})};"),
+ ("<span className=\"shk\"><Kimi stage={stage} mood={ans.ok?'ok':'bad'} fill={prc/100} size={44}/></span>",
+  "<span className=\"shk\" key={cur&&cur.t0}><Kimi stage={stage} mood={ans.mood||(ans.ok?'ok':'bad')} fill={prc/100} size={64}/></span>"),
+ ("<span className=\"gain\">{ans.gain?`+${ans.gain} XP`:''}</span></div>",
+  "<span className=\"gain\">{ans.gain?`+${ans.gain} XP`:''}</span></div>{ans.say&&<p className={'ksay '+(ans.mood||'')}>{ans.say}{ans.lost&&<span className=\"klost\"><HeartI/>−1 vida · te quedan {hNow(hearts).n}</span>}</p>}"),
+ ("    if(i<les.qs.length){setLes(l=>({...l,i}));show(les.qs[i]);return}",
+  "    if(i<les.qs.length){if(!les.L.prueba&&!les.timeUp&&hNow(hearts).n<=0){setLes(l=>({...l,i,phase:'nohearts'}));setCur(null);setAns(null);return}setLes(l=>({...l,i}));show(les.qs[i]);return}"),
+ ("const runTest=calc=>{saveCalc(calc);",
+  "const runTest=calc=>{saveCalc(calc);if(!les.L.prueba&&hNow(hearts).n<=0){setLes(l=>({...l,phase:'nohearts0'}));return}"),
+ ("<span className=\"st sv\" title=\"Resueltas\"><Check/>{solved}</span>",
+  "<span className={'st hr'+(hNow(hearts).n?'':' off')} title=\"Vidas\"><HeartI off={!hNow(hearts).n}/>{hNow(hearts).n}</span>"),
+ ("{combo>=3&&<span className=\"combo\">",
+  "{!L.prueba&&les.phase!=='teach'&&<span className=\"lhrt\"><HeartI/>{hNow(hearts).n}</span>}{combo>=3&&<span className=\"combo\">"),
+ ("    if(les.phase==='calc'){const last=CALC_LAST!==false;return (",
+  """    if(les.phase==='nohearts'||les.phase==='nohearts0'){const h=hNow(hearts),can=h.n>0;
+      const park=()=>{const {L:L0,...r}=les;pauseSet({id:L0.id,t:L0.t,n:L0.n,r,ts:Date.now()})};
+      return (<div className="wrap">{head}
+      <div className="teach pop nohearts" style={{'--c':col}}>
+        <div className="nhk"><Kimi stage={stage} mood={can?'party':'sad'} fill={prc/100} size={116}/></div>
+        <h2>{can?'¡Volviste con vidas!':'Te quedaste sin vidas'}</h2>
+        <Hearts n={h.n}/>
+        <p>{can?`Tienes ${h.n} ${h.n===1?'vida':'vidas'}. Tu test sigue donde lo dejaste.`:`Cada respuesta incorrecta en un test cuesta una vida. Se recuperan solas, una cada 30 minutos (la próxima en ${fmtMs(hNext(h))}), y también las ganas repasando fallos o con 3 aciertos seguidos en el Quiz relámpago. Tu test queda en pausa, no pierdes lo avanzado.`}</p>
+      </div>
+      <div className="stack12">
+        {can?<button className="btn" onClick={()=>{pauseSet(null);if(les.phase==='nohearts0')runTest(CALC_LAST!==false);else{setLes(l=>({...l,phase:'test'}));show(les.qs[les.i])}}}>Seguir el test</button>:<>
+        {fallos.some(isDue)?<button className="btn red" onClick={()=>{park();home('fallos')}}>Repasar fallos (+1 vida por acierto)</button>:<button className="btn blue" onClick={()=>{park();setView('tabs');setLes(null);startGame('quiz')}}>Quiz relámpago (+1 vida cada 3 seguidas)</button>}
+        <button className="btn ghost" onClick={()=>{park();home('path')}}>Volver al camino</button></>}
+      </div></div>)}
+    if(les.phase==='calc'){const last=CALC_LAST!==false;return ("""),
+ ("      </section>\n      <PlanCard ",
+  "      </section>\n      {(()=>{const ps=pauseGet();if(!ps)return null;const h=hNow(hearts);return <div className=\"pausebar\"><div><b>Test en pausa</b><small>{ps.n} · {h.n?`tienes ${h.n} ${h.n===1?'vida':'vidas'}`:`próxima vida en ${fmtMs(hNext(h))}`}</small></div><button className=\"btn\" disabled={!h.n} onClick={()=>{pauseSet(null);resumeSaved({...ps,r:{...ps.r,phase:ps.r.phase==='nohearts0'?'nohearts0':'nohearts'}})}}>Seguir</button></div>})()}\n      <PlanCard "),
+ ("  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(LESK)||'null');if(!s||Date.now()-s.ts>3*864e5)return;const L0=[...LESSONS,...INTEG,...PRUEBAS].find(x=>x.id===s.id);if(!L0)return;\n    setLes({...s.r,L:{...L0,t:s.t||L0.t}});setCur(s.cur||null);setAns(s.ans||null);setView('lesson');setToast('Retomamos tu lección donde la dejaste')}catch(e){}},[]);",
+  "  const resumeSaved=s=>{const L0=[...LESSONS,...INTEG,...PRUEBAS].find(x=>x.id===s.id);if(!L0)return false;setTrapOpen(false);setPeek(null);setLes({...s.r,L:{...L0,t:s.t||L0.t}});setCur(s.cur||null);setAns(s.ans||null);setView('lesson');return true};\n  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem(LESK)||'null');if(!s||Date.now()-s.ts>3*864e5)return;if(resumeSaved(s))setToast('Retomamos tu lección donde la dejaste')}catch(e){}},[]);"),
+]
+P+=[("d:'Alternativas con bonus si respondes en menos de 8 s.'","d:'Alternativas con bonus si respondes en menos de 8 s. Cada 3 seguidas recuperas una vida.'")]
+
+# Contador de ramos dominados
+P+=[
+ ("        {nextL&&<div style={{marginTop:16}}><button className=\"btn\" onClick={()=>startLesson(nextL)}>",
+  "        {(()=>{const dom=UNITS.filter(u=>u.ls.filter(l=>l.boss).every(l=>passed(l.id))&&u.ls.some(l=>l.boss)).length;return <div className=\"domin\"><div className=\"domh\"><b>Ramos dominados</b><span>{dom} de {UNITS.length}</span></div><span className=\"dombar\"><i style={{width:(dom/UNITS.length*100)+'%'}}/></span><small>{dom?'Un ramo queda dominado cuando apruebas su desafío final.':'Aprueba el desafío final de un ramo para dominarlo.'}</small></div>})()}\n        {nextL&&<div style={{marginTop:16}}><button className=\"btn\" onClick={()=>startLesson(nextL)}>"),
 ]

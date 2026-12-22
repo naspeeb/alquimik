@@ -1,10 +1,10 @@
-/* ---- niveles: curva creciente hasta el nivel 100 ---- */
-const LVMAX=100, XPA=19.2, XPP=1.6;
+/* ---- niveles: curva creciente hasta el nivel 50 ---- */
+const LVMAX=50, XPA=52, XPP=1.5;
 const xpAt=L=>L<=1?0:Math.round(XPA*Math.pow(L-1,XPP));
 const lvlOf=xp=>{let L=1;while(L<LVMAX&&xp>=xpAt(L+1))L++;return L};
 const lvlFrac=xp=>{const L=lvlOf(xp);return L>=LVMAX?1:(xp-xpAt(L))/(xpAt(L+1)-xpAt(L))};
 
-/* ---- Kimi disfrazado de los profes (niveles 96 a 100) ---- */
+/* ---- Kimi disfrazado de los profes (niveles 46 a 50) ---- */
 const HAIR_TOP='M27 60C28 45 42 36 60 36C78 36 92 45 93 60C86 52 74 49 60 50C46 49 34 52 27 60Z';
 const blazer=(id,bz,sh,o={})=>(<g clipPath={`url(#${id}c)`}>
   <rect x="0" y="98" width="120" height="40" fill={sh}/>
