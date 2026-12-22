@@ -305,3 +305,28 @@ P+=[
  ("        <p className=\"note\">{f?'Gana quien acierta más;",
   "        <p className=\"note\">Preguntas de {scope}. {f?'Gana quien acierta más;"),
 ]
+
+# Ranking en línea
+P+=[
+ ("  const [vq,setVq]=useState(null);const [reto,setReto]=useState(null);\n",
+  "  const [vq,setVq]=useState(null);const [reto,setReto]=useState(null);\n  const [rk,setRkS]=useState(rkLoad);const setRk=o=>{setRkS(o);rkSave(o)};const [friends,setFriendsS]=useState(frLoad);const setFriends=a=>{setFriendsS(a);frSave(a)};const [board,setBoard]=useState(null);const [rkTab,setRkTab]=useState('global');const [frIn,setFrIn]=useState('');\n"),
+ ("  /* ---- juegos ---- */\n",
+  """  const rkStats=()=>{const passedN=LESSONS.filter(L=>(prog[L.id]?.best||0)>=4).length;const dom=UNITS.filter(u=>u.ls.some(l=>l.boss)&&u.ls.filter(l=>l.boss).every(l=>(prog[l.id]?.best||0)>=4)).length;return [xp,lvlOf(xp),passedN,dom]};
+  useEffect(()=>{if(!RK_ON||!rk.on||!name)return;const id=setTimeout(()=>rkSubmit(rk,name,...rkStats()),4000);return ()=>clearTimeout(id)},[xp,rk.on,name]);
+  const loadBoard=async(t,fr)=>{setBoard({busy:true,rows:[]});try{const codes=t==='amigos'?[rk.code,...(fr||friends)]:null;const rows=await rkBoard(codes,t==='semana'?weekId():null);setBoard({rows:rows||[]})}catch(e){setBoard({err:'No pude cargar el ranking. Revisa tu conexión.',rows:[]})}};
+  if(view==='rank'){const join=async()=>{let n=name;if(!n){n=(prompt('¿Con qué nombre apareces en el ranking? (máx. 20 letras)')||'').trim().slice(0,20);if(!n)return;setName(n)}const o={...rk,on:true};setRk(o);await rkSubmit(o,n,...rkStats());loadBoard(rkTab)};
+    const addFr=()=>{const c=frIn.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){setToast('El código tiene 6 letras o números');return}if(c===rk.code){setToast('Ese es tu propio código');return}const nf2=friends.includes(c)?friends:[...friends,c];setFriends(nf2);setFrIn('');setToast('Amigo agregado');if(rkTab==='amigos')loadBoard('amigos',nf2)};
+    return (<>{Top}<div className="wrap">
+      <div className="ptop"><button className="back" aria-label="Volver" onClick={()=>home('games')}>‹</button><h3>Ranking</h3><small>{rk.on?'Tu código: '+rk.code:''}</small></div>
+      {!rk.on?<div className="res pop"><div className="nhk"><Kimi stage={stage} mood="wow" fill={prc/100} size={100}/></div><h2>Compite con tu XP</h2><p>Apareces con tu nombre, tu XP, tu nivel y tus ramos dominados. No se comparte nada más.</p><div className="stack12"><button className="btn" onClick={join}>Unirme al ranking</button></div></div>:<>
+        <div className="chips">{[['global','Global'],['semana','Esta semana'],['amigos','Amigos']].map(([k,n])=><button key={k} className={'chip'+(rkTab===k?' on':'')} onClick={()=>{setRkTab(k);loadBoard(k)}}>{n}</button>)}</div>
+        {rkTab==='amigos'&&<div className="frbox"><p className="note">Comparte tu código <b>{rk.code}</b> y agrega el de tus amigos.</p><div className="row2"><input className="frin" value={frIn} onChange={e=>setFrIn(e.target.value)} placeholder="Código de 6" maxLength={8}/><button className="btn" onClick={addFr}>Agregar</button></div></div>}
+        {!board?<button className="btn blue" onClick={()=>loadBoard(rkTab)}>Ver ranking</button>:board.busy?<p className="note">Cargando…</p>:board.err?<p className="note">{board.err}</p>:
+        <div className="rklist">{board.rows.map((r,i)=><div key={r.code} className={'rkrow'+(r.code===rk.code?' me':'')}><span className="rkpos">{i<3?['🥇','🥈','🥉'][i]:i+1}</span><span className="rkname"><b>{r.name}</b><small>Nv {r.lvl} · {r.dominated} {r.dominated===1?'ramo dominado':'ramos dominados'}</small></span><span className="rkxp">{rkTab==='semana'?r.week_xp:r.xp} XP</span></div>)}{!board.rows.length&&<p className="note">Todavía no hay nadie aquí.</p>}</div>}
+        <button className="link" style={{marginTop:14}} onClick={()=>{setRk({...rk,on:false});setToast('Ya no envías tu puntaje')}}>Salir del ranking</button></>}
+    </div>{Toast()}</>);}
+  /* ---- juegos ---- */
+"""),
+ ("      <button className=\"mode\" onClick={()=>{setMode('reto');",
+  "      {RK_ON&&<button className=\"mode\" onClick={()=>{setView('rank');setBoard(null)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #ffc93c 20%, transparent)',color:'#ffc93c'}}>{ICON.cup}</span><span><b>Ranking</b><span>Global, de la semana y entre amigos con un código.</span></span></button>}\n      <button className=\"mode\" onClick={()=>{setMode('reto');"),
+]
