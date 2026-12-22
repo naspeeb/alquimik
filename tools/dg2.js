@@ -44,3 +44,7 @@ DG.pidresp=()=>{const X=t=>40+t*26,Y=v=>150-v*100;const p=(f)=>Array.from({lengt
    {Tx(298,Y(0.75)+14,'P: queda offset',CL.hot,'end',11)}{Tx(200,Y(1.22),'PI: sin offset, oscila',CL.bl,'middle',11)}{Tx(110,Y(0.45),'PID: más rápido',CL.ok,'start',11)}</Svg>};
 [['ctrl4','Característica de la válvula','cvalve'],['ctrl3','Presión y nivel','ctrlpl'],['prev2','Método AFO (HAZOP)','hazop'],['amb2','Lodos activados','wwtp'],['amb1','Cuatro categorías','trencat'],['reac1','Estequiometría de velocidades','stoich'],['opu3','Extracción por etapas con fases inmiscibles','sxstage'],['ctrl5','P, PI y PID','pidresp']].forEach(([l,h,d])=>{const c=fcl(l,h);if(c)c.d=d;else VIS_MISS.push('dg2 '+l+' '+h)});
 [['tm0','¿Qué es?'],['mf0','Presión']].forEach(([l,h])=>{const c=fcl(l,h);if(c)delete c.d});
+DG.reactE=()=><Svg h={150} label="Reactor y coordenada de reacción">
+   {Bx(110,40,100,64,'Reactor')}{Ar('M14 72H108','bl')}{Tx(18,64,'N₂ + 3H₂',CL.bl,'start',12)}{Ar('M212 72H306','ok')}{Tx(306,64,'NH₃ + resto',CL.ok,'end',11)}
+   {Tx(160,94,'coordenada ε',CL.yl,'middle',11)}{Tx(160,134,'nᵢ = nᵢ₀ + νᵢ·ε',CL.yl,'middle',13)}</Svg>;
+{const c=fcl('tq5','Coordenada de reacción');if(c)c.d='reactE'}
