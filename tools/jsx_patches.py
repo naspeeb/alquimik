@@ -411,3 +411,37 @@ P+=[
 ]
 
 P+=[("<span><b>Desafío a un amigo</b>","<span><b>Crear un desafío o duelo</b>")]
+
+# ---- duelos: revancha en la misma sala y opción con o sin calculadora ----
+P+=[
+ ("const createDuel=sel=>{const n=askName();if(!n)return;const room=duelCode();setMode('reto');setReto({lobby:true,ids:retoPick(sel).map(q=>q.id),tp:sel,",
+  "const createDuel=(sel,calc=true)=>{const n=askName();if(!n)return;const room=duelCode();setMode('reto');setReto({lobby:true,ids:retoPick(sel,calc).map(q=>q.id),tp:sel,calc,"),
+ ("  const joinDuel=code=>{",
+  "  const duelAgain=()=>{const c=duelRef.current,v=reto,L=v&&v.live;if(!c||!L||!L.rival||L.rival.left){duelClose();createDuel(v&&v.tp||[],v?v.calc!==false:true);return}\n    c.send('otra',{n:L.me});setReto({lobby:true,ids:L.role==='host'?retoPick(v.tp||[],v.calc!==false).map(q=>q.id):[],tp:v.tp||[],calc:v.calc!==false,live:{...L,rival:L.rival.again?{n:L.rival.n}:null,wait:L.rival.n}})};\n  const joinDuel=code=>{"),
+ ("    else if(ev==='start'&&Array.isArray(p.ids))setReto(v=>v&&v.lobby?{...v,ids:p.ids,tp:p.tp||[],go:Date.now()+3000}:v);",
+  "    else if(ev==='start'&&Array.isArray(p.ids))setReto(v=>v&&v.lobby?{...v,ids:p.ids,tp:p.tp||[],calc:p.c!==0,go:Date.now()+3000}:v);\n    else if(ev==='otra')setReto(v=>!v||!v.live?v:v.lobby?{...v,live:{...v.live,rival:{n:String(p.n||'Rival').slice(0,20)}}}:v.live.rival?{...v,live:{...v.live,rival:{...v.live.rival,again:true,left:false}}}:v);"),
+ ("    else if(ev==='chau')setReto(v=>v&&v.live&&v.live.rival&&!v.live.rival.done?{...v,live:{...v.live,rival:{...v.live.rival,left:true}}}:v)};",
+  "    else if(ev==='chau')setReto(v=>v&&v.live&&v.live.rival?(v.lobby?{...v,live:{...v.live,rival:null,wait:null}}:{...v,live:{...v.live,rival:{...v.live.rival,left:true,again:false}}}):v)};"),
+ ("duelRef.current.send('start',{ids:reto.ids,tp:reto.tp});",
+  "duelRef.current.send('start',{ids:reto.ids,tp:reto.tp,c:reto.calc===false?0:1});"),
+ (":host?'Comparte el código y espera a tu rival.':'Esperando al anfitrión…'}</p>",
+  ":L.wait?`Esperando a que ${L.wait} vuelva a la sala…`:host?'Comparte el código y espera a tu rival.':'Esperando al anfitrión…'}</p>"),
+ ("        <p className=\"note\">10 preguntas iguales para los dos. Gana quien acierta más; si empatan, el más rápido. No gasta vidas.</p>",
+  "        <p className=\"note\">10 preguntas iguales para los dos{host||reto.ids.length?(reto.calc===false?', sin calculadora':', con calculadora'):''}. Gana quien acierta más; si empatan, el más rápido. No gasta vidas.</p>"),
+ ("{host&&!riv&&<><p className","{host&&!riv&&!L.wait&&<><p className"),
+ ("{host&&!riv&&<><button className","{host&&!riv&&!L.wait&&<><button className"),
+ ("{LV?<button className=\"btn\" onClick={()=>{duelClose();createDuel(reto.tp||[])}}>Otro duelo</button>",
+  "{LV?<button className=\"btn\" onClick={duelAgain}>{RV&&RV.again&&!RV.left?'Aceptar la revancha':'Otro duelo'}</button>"),
+ ("        <div className=\"chips\">{ORDER.map(t=><button key={t} className={'chip'+(sel.includes(t)?' on':'')} style={{'--c':TOP[t].c}} onClick={()=>tog([t])}>{TOP[t].n}</button>)}</div>\n",
+  "        <div className=\"chips\">{ORDER.map(t=><button key={t} className={'chip'+(sel.includes(t)?' on':'')} style={{'--c':TOP[t].c}} onClick={()=>tog([t])}>{TOP[t].n}</button>)}</div>\n        <h2 className=\"sec\">Calculadora</h2>\n        <div className=\"chips\"><button className={'chip'+(reto.calc!==false?' on':'')} onClick={()=>setReto(v=>({...v,calc:true}))}>Con calculadora</button><button className={'chip'+(reto.calc===false?' on':'')} onClick={()=>setReto(v=>({...v,calc:false}))}>Sin calculadora</button></div>\n        <p className=\"hint\">{reto.calc===false?'Sin calculadora quedan fuera los ejercicios con cálculos numéricos.':'Con calculadora también entran ejercicios con cálculos.'}</p>\n"),
+ ("onClick={()=>startReto(retoPick(sel).map(q=>q.id),null,sel)}>Desafío por link</button>{RK_ON&&<button className=\"btn blue\" onClick={()=>createDuel(sel)}>Duelo en vivo</button>}",
+  "onClick={()=>startReto(retoPick(sel,reto.calc!==false).map(q=>q.id),null,sel)}>Desafío por link</button>{RK_ON&&<button className=\"btn blue\" onClick={()=>createDuel(sel,reto.calc!==false)}>Duelo en vivo</button>}"),
+ ("done:false,tp:tp||(v&&v.tp)||[],live:",
+  "done:false,tp:tp||(v&&v.tp)||[],calc:v?v.calc!==false:true,live:"),
+ ("const url=retoLink({i:reto.ids,n:n||'Un amigo',s:me,t:reto.secs,r:reto.tp||[]});",
+  "const url=retoLink({i:reto.ids,n:n||'Un amigo',s:me,t:reto.secs,r:reto.tp||[],c:reto.calc===false?0:1});"),
+ ("setReto({ids:o.i,qs:[],intro:true,tp:Array.isArray(o.r)?o.r:[],",
+  "setReto({ids:o.i,qs:[],intro:true,tp:Array.isArray(o.r)?o.r:[],calc:o.c!==0,"),
+ ("const scope=(reto.tp&&reto.tp.length)?reto.tp.filter(t=>TOP[t]).map(t=>TOP[t].n).join(', '):'toda la carrera';",
+  "const scope=((reto.tp&&reto.tp.length)?reto.tp.filter(t=>TOP[t]).map(t=>TOP[t].n).join(', '):'toda la carrera')+(reto.calc===false?' (sin calculadora)':'');"),
+]

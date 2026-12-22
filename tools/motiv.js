@@ -31,7 +31,7 @@ const vidasGain=ok=>{const n=notaCL(ok/VQN);return n>=7?4:n>=5.5?3:n>=5?2:n>=4?1
 const RETON=10;
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-const retoPick=tp=>{const pool=BANK.filter(q=>(!tp.length||tp.includes(q.topic))&&q.choices&&q.choices.length>=3);return shuf(pool).slice(0,RETON)};
+const retoPick=(tp,calc=true)=>{const pool=BANK.filter(q=>(!tp.length||tp.includes(q.topic))&&q.choices&&q.choices.length>=3&&(calc||!isCalcQ(q)));return shuf(pool).slice(0,RETON)};
 const retoLink=o=>location.origin+location.pathname+'#reto='+b64e(JSON.stringify(o));
 const retoRead=()=>{try{const m=location.hash.match(/#reto=([\w-]+)/);if(!m)return null;const o=JSON.parse(b64d(m[1]));if(!o||!Array.isArray(o.i))return null;return o}catch(e){return null}};
 const fmtS=s=>s>=60?Math.floor(s/60)+' min '+(s%60)+' s':s+' s';

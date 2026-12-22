@@ -101,3 +101,16 @@ GX.num=(GX.num||[]).concat([()=>{const x0=pick([0.5,0.8,1,1.2]),v0=pick([0.2,0.4
    SN('¿u en y = 1 + h?',u1,[x0+h*g(y0,x0,v0),x0+v0,u1+h],'',4,'u₁ = u₀ + h·v₀.'),
    SN('¿v en y = 1 + h?',v1,[v0+g(y0,x0,v0),v0+h*c,v1+h],'',4,'v₁ = v₀ + h·(c + u₀/y₀), con los valores viejos.'),
    SN('¿x en y = 1 + 2h?',u2,[u1+h*v0,u2+h*h,u1+v1],'',4,'u₂ = u₁ + h·v₁.')]}}]);
+GX.dpp=(GX.dpp||[]).concat([()=>{const C1=rnd(40,200,10)*1000,S1=pick([1,2,5,10]),k=pick([1.5,2,3,4]),n=pick([0.6,0.6,0.5,0.7]),I1=rnd(500,600,10),I2=rnd(780,820,10),f=pick([[3.9,'sólidos'],[4.1,'sólidos y fluidos'],[4.8,'fluidos']]),neq=pick([4,5,6]);const S2=S1*k,C2=C1*Math.pow(k,n),C3=C2*I2/I1,E=C3*neq,FC=E*f[0];
+  return {st:`Se cotizó un equipo de ${S1} m³ en ${nf(C1,0)} USD cuando el índice de costos era ${I1}. La planta (de ${f[1]}) necesita equipos de ${nf(S2,1)} m³ y hoy el índice es ${I2}. Exponente del equipo: ${n}. Supón que la planta tiene ${neq} equipos principales de costo similar.`,steps:[
+   SN('¿Costo del equipo escalado (al índice antiguo)?',C2,[C1*k,C1*Math.pow(k,1-n),C1],'USD',0,'C₂ = C₁·(S₂/S₁)ⁿ.'),
+   SN('¿Costo actualizado a hoy?',C3,[C2*I1/I2,C2,C3*1.5],'USD',0,'C_hoy = C₂·(I_hoy/I_antes).'),
+   SN('¿Costo total de equipos principales?',E,[C3,E/2,E*f[0]],'USD',0,`${neq} equipos × costo unitario.`),
+   SN('¿Capital fijo estimado con Lang?',FC,[E,E*3,FC*1.2],'USD',0,`Factor de Lang ≈ ${f[0]} para plantas de ${f[1]}.`)]}}]);
+GX.eco=(GX.eco||[]).concat([()=>{const I0=rnd(4000,10000,500),pd=pick([0.7,0.8,0.9]),n=pick([5,6,8,10]),Ing=rnd(4000,9000,500),Cos=rnd(1500,4000,250),t=0.27,i=pick([0.1,0.12,0.15,0.2]);const D=pd*I0/n,Ing2=Math.max(Ing,Math.round((Cos+D*1.5+300)/100)*100),RG=Ing2-Cos-D,T=t*RG,UN=RG-T,F=UN+D,fa=(Math.pow(1+i,n)-1)/(i*Math.pow(1+i,n)),VAN=-I0+F*fa;
+  return {st:`Una planta requiere una inversión de ${nf(I0,0)} mUS$, de la cual el ${nf(pd*100,0)} % es depreciable en línea recta a ${n} años sin valor de desecho. Los ingresos anuales son ${nf(Ing2,0)} mUS$ y los costos de operación ${nf(Cos,0)} mUS$. Impuesto: 27 %. Tasa mínima atractiva: ${nf(i*100,0)} %. Financiamiento con recursos propios.`,steps:[
+   SN('¿Depreciación anual?',D,[I0/n,pd*I0,D*2],'mUS$',1,'D = (valor depreciable − desecho)/n.'),
+   SN('¿Impuesto anual?',T,[t*(Ing2-Cos),T*2,t*Ing2],'mUS$',1,'27 % de (ingresos − costos − depreciación).'),
+   SN('¿Flujo de caja neto anual (años 1 a n)?',F,[UN,Ing2-Cos,F+D],'mUS$',1,'Utilidad neta + depreciación.'),
+   SN('¿VAN del proyecto?',VAN,[F*n-I0,VAN*1.5,-I0+F*fa*1.2],'mUS$',0,'VAN = −I₀ + FCN·[(1 + i)ⁿ − 1]/[i(1 + i)ⁿ].'),
+   SQ('¿Conviene el proyecto a esa tasa?',VAN>0?['Sí, el VAN es positivo','No, el VAN es negativo','Solo si la TIR es cero','No se puede saber']:['No, el VAN es negativo','Sí, el VAN es positivo','Siempre conviene','No se puede saber'],'VAN > 0 significa rentar más que la tasa mínima.')]}}]);
