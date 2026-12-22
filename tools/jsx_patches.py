@@ -181,3 +181,53 @@ P+=[
  ("        {nextL&&<div style={{marginTop:16}}><button className=\"btn\" onClick={()=>startLesson(nextL)}>",
   "        {(()=>{const dom=UNITS.filter(u=>u.ls.filter(l=>l.boss).every(l=>passed(l.id))&&u.ls.some(l=>l.boss)).length;return <div className=\"domin\"><div className=\"domh\"><b>Ramos dominados</b><span>{dom} de {UNITS.length}</span></div><span className=\"dombar\"><i style={{width:(dom/UNITS.length*100)+'%'}}/></span><small>{dom?'Un ramo queda dominado cuando apruebas su desafío final.':'Aprueba el desafío final de un ramo para dominarlo.'}</small></div>})()}\n        {nextL&&<div style={{marginTop:16}}><button className=\"btn\" onClick={()=>startLesson(nextL)}>"),
 ]
+
+# Quiz de vidas (reemplaza vidas por reintentar fallos / combo en quiz)
+P+=[
+ ("d:'Alternativas con bonus si respondes en menos de 8 s. Cada 3 seguidas recuperas una vida.'","d:'Alternativas con bonus si respondes en menos de 8 s.'"),
+ ("  const [view,setView]=useState('tabs');",
+  "  const [vq,setVq]=useState(null);\n  const [view,setView]=useState('tabs');"),
+ ("    if(ok&&view==='play'&&(mode==='retry'||(mode==='quiz'&&(combo+1)%3===0))&&hNow(hearts).n<HMAX){setHearts(h=>({...h,n:Math.min(HMAX,h.n+1)}));g.tags=[...(g.tags||[]),'+1 vida']}\n",
+  "    if(view==='play'&&mode==='vidas')setVq(v=>v&&{...v,ok:v.ok+(ok?1:0)});\n"),
+ ("  const startRetry=list=>{",
+  "  const startVidas=t=>{const tp=t&&TOP[t]?[t]:topics;setMode('vidas');setVq({i:1,ok:0,tp,done:false});setView('play');const q=nextQuestion('quiz',tp,recent.current);recent.current=[...recent.current,q.gn||q.id].slice(-24);show(q)};\n  const startRetry=list=>{"),
+ ("    if(mode==='retry'){if(!queue.length){home('fallos');setToast('Repaso terminado');return}",
+  "    if(mode==='vidas'){if(vq.i>=VQN){const g=vidasGain(vq.ok);const h0=hNow(hearts).n,add=Math.min(g,HMAX-h0);if(add>0)setHearts(h=>({...h,n:Math.min(HMAX,h.n+add)}));if(g>0)buzz([30,40,30]);setVq(v=>({...v,done:true,nota:notaCL(v.ok/VQN),g,add}));setCur(null);setAns(null);return}\n      setVq(v=>({...v,i:v.i+1}));const q=nextQuestion('quiz',vq.tp,recent.current);recent.current=[...recent.current,q.gn||q.id].slice(-24);show(q);return}\n    if(mode==='retry'){if(!queue.length){home('fallos');setToast('Repaso terminado');return}"),
+ ("    const q=cur.q, isFlash=mode==='flash';\n    const title=mode==='retry'?`Fallos · quedan ${queue.length+1}`:GAMES[mode].n;",
+  """    if(mode==='vidas'&&vq&&vq.done){const ps=pauseGet(),h=hNow(hearts);
+      return (<>{Top}<div className="wrap"><div className="res pop">{vq.g>0&&<Confetti/>}
+        <div className="nhk"><Kimi stage={stage} mood={vq.g>0?'party':'sad'} fill={prc/100} size={110}/></div>
+        <h2>{vq.g>0?`+${vq.g} ${vq.g===1?'vida':'vidas'}`:'Esta vez no hubo vidas'}</h2>
+        <div className="big3"><div><b style={{color:'var(--ok)'}}>{vq.ok}/{VQN}</b><span>Correctas</span></div><div><b>{nota1(vq.nota)}</b><span>Nota</span></div><div><b style={{color:'var(--bad)'}}>{h.n}</b><span>Vidas</span></div></div>
+        <Hearts n={h.n}/>
+        <p className="note">{vq.g>0&&vq.add<vq.g?'Ya tenías casi todas tus vidas, así que algunas no se sumaron. ':''}{vq.g===0?'Necesitas al menos un 4,0 (5 de 10). Las que fallaste quedaron en Fallos para repasarlas.':'Las que fallaste quedaron en Fallos.'}</p>
+        <div className="stack12">
+          {ps&&h.n>0&&<button className="btn" onClick={()=>{pauseSet(null);setVq(null);resumeSaved({...ps,r:{...ps.r,phase:ps.r.phase==='nohearts0'?'nohearts0':'nohearts'}})}}>Seguir el test en pausa</button>}
+          {h.n<HMAX&&<button className={'btn'+(ps&&h.n>0?' ghost':' blue')} onClick={()=>startVidas(vq.tp.length===1?vq.tp[0]:null)}>Otro quiz de vidas</button>}
+          <button className="btn ghost" onClick={()=>{setVq(null);home('path')}}>Volver al camino</button>
+        </div></div></div>{Toast()}</>);}
+    const q=cur.q, isFlash=mode==='flash';
+    const title=mode==='retry'?`Fallos · quedan ${queue.length+1}`:mode==='vidas'?`Quiz de vidas · ${vq.i}/${VQN}`:GAMES[mode].n;"""),
+ ("<small>{combo>=3?combo+'× combo':'Infinito'}</small></div>\n        {mode==='quiz'&&",
+  "<small>{mode==='vidas'?`${vq.ok} ✓`:combo>=3?combo+'× combo':'Infinito'}</small></div>\n        {mode==='quiz'&&"),
+ ("onClick={()=>home(mode==='retry'?'fallos':'games')}>‹</button>;",
+  "onClick={()=>{if(mode==='vidas'){setVq(null);home('path');setToast('Quiz de vidas cancelado');return}home(mode==='retry'?'fallos':'games')}}>‹</button>;"),
+ ("y también las ganas repasando fallos o con 3 aciertos seguidos en el Quiz relámpago. Tu test queda en pausa, no pierdes lo avanzado.`}",
+  "y también puedes ganarlas en un Quiz de vidas: 10 preguntas nuevas del ramo, y según tu nota recuperas de 1 a 4. Tu test queda en pausa, no pierdes lo avanzado.`}"),
+ ("        {fallos.some(isDue)?<button className=\"btn red\" onClick={()=>{park();home('fallos')}}>Repasar fallos (+1 vida por acierto)</button>:<button className=\"btn blue\" onClick={()=>{park();setView('tabs');setLes(null);startGame('quiz')}}>Quiz relámpago (+1 vida cada 3 seguidas)</button>}",
+  "        <button className=\"btn blue\" onClick={()=>{const t=les.L.t;park();setLes(null);startVidas(t)}}>Quiz de vidas (10 preguntas)</button>\n        {fallos.some(isDue)&&<button className=\"btn red\" onClick={()=>{park();home('fallos')}}>Repasar fallos (sin vidas, solo práctica)</button>}"),
+ ("      <p style={{color:'var(--mu)',marginBottom:16}}>Extras para repasar lo de las lecciones, con números nuevos en cada vuelta.</p>\n",
+  "      <p style={{color:'var(--mu)',marginBottom:16}}>Extras para repasar lo de las lecciones, con números nuevos en cada vuelta.</p>\n      {hNow(hearts).n<HMAX&&<button className=\"mode\" onClick={()=>startVidas(null)}><span className=\"ic\" style={{background:'color-mix(in srgb, #ff5c7a 20%, transparent)',color:'#ff5c7a'}}><HeartI/></span><span><b>Quiz de vidas</b><span>10 preguntas de los ramos elegidos abajo. Con 4,0 recuperas 1 vida, con 5,0 dos, con 5,5 tres y con 7,0 cuatro. Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n"),
+ ("          <p className=\"c\">Correcta: {e.q.choices[0]}</p>\n", ""),
+ ("vuelve aquí al día siguiente, a los 3 días y a los 7.</div>","vuelve aquí para que lo vuelvas a pensar.</div>"),
+ ("Cada fallo vuelve al día siguiente, después a los 3 días y después a los 7. Si lo respondes bien las tres veces, sale de la lista.",
+  "Aquí no se muestra la respuesta correcta: piénsala de nuevo. Si la respondes bien, sale de la lista; si la vuelves a fallar, se queda. El repaso no da vidas."),
+ ("else if(ctx==='retry'){const e0=fallos.find(x=>x.q.id===q.id);if(e0&&isDue(e0)){const lv=(e0.lv||0)+1;if(lv>=SPACE.length){setFallos(f=>f.filter(x=>x.q.id!==q.id));tags.push('Fallo superado')}else{setFallos(f=>f.map(x=>x.q.id===q.id?{...x,lv,due:dayStart(SPACE[lv])}:x));tags.push('Vuelve en '+SPACE[lv]+' días')}}else if(e0)tags.push('Bien, sigue en su fecha')}",
+  "else if(ctx==='retry'||ctx==='vidas'||ctx==='quiz'){if(fallos.some(x=>x.q.id===q.id)){setFallos(f=>f.filter(x=>x.q.id!==q.id));tags.push('Fallo superado')}}"),
+ ("<small>{isDue(e)?'Repaso hoy':'Vuelve en '+daysTo(e)+(daysTo(e)===1?' día':' días')} · paso {Math.min(3,(e.lv||0)+1)} de 3</small>",
+  "<small>{isDue(e)?'Repaso hoy':'Vuelve en '+daysTo(e)+(daysTo(e)===1?' día':' días')}{e.n>1?` · fallada ${e.n} veces`:''}</small>"),
+]
+P+=[
+ ("    {!ans.ok&&!ans.flash&&<p className=\"ans\">Respuesta: {cur.q.choices[0]}</p>}\n    <p className=\"exp\">{ans.flash?'La guardé en Fallos para que la reintentes después.':cur.q.exp}</p>",
+  "    {!ans.ok&&!ans.flash&&ctx!=='retry'&&<p className=\"ans\">Respuesta: {cur.q.choices[0]}</p>}\n    <p className=\"exp\">{ans.flash?'La guardé en Fallos para que la reintentes después.':!ans.ok&&ctx==='retry'?'Sigue en tu lista de fallos. No te muestro la respuesta: repasa la materia del nivel y vuelve a pensarla.':cur.q.exp}</p>"),
+]

@@ -14,7 +14,7 @@ const SAY={
  ok:['¡Bien! Vas por buen camino.','Correcto. Paso a paso.','¡Eso es! Sigue con la misma calma.','Bien pensado.'],
  sad:['Uy… no pasa nada, lee la explicación y sigue.','Casi. Fíjate en la explicación, la próxima sale.','Me dio penita… pero de los errores se aprende.','No te rindas, esta vuelve en unos días para que la domines.'],
  cut:['Se cortó la racha de {c}… ¡a armar otra!','¡Nooo, íbamos en {c} seguidas! Vamos de nuevo.'],
- rush:['¡Ey! Respondiste en {s} s. Lee con calma, que cuesta una vida.','¡Muy rápido! Ni alcanzaste a leer. Calma, que las vidas no sobran.'],
+ rush:['¡Ey! Respondiste en {s} s. Lee con calma antes de elegir.','¡Muy rápido! Ni alcanzaste a leer. Apurarse sale caro.'],
  again:['¡Esta ya la habías fallado! Lee bien la explicación esta vez.','Otra vez esta… revísala con calma antes de seguir.']
 };
 const sayPick=(k,o={})=>pick(SAY[k]).replace('{c}',o.c).replace('{s}',o.s);
@@ -26,3 +26,5 @@ function kimiReact({ok,dt,combo,repeat,q}){
   if(combo>=3)return {mood:'sad',say:sayPick('cut',{c:combo})};
   return {mood:'sad',say:sayPick('sad')};
 }
+const VQN=10;
+const vidasGain=ok=>{const n=notaCL(ok/VQN);return n>=7?4:n>=5.5?3:n>=5?2:n>=4?1:0};

@@ -103,3 +103,5 @@ GX.reac=(GX.reac||[]).concat([
   SN('En un batch con pistón, ¿cuánto vale V/V₀?',1+eps*X,[1,1-eps*X,1+X],'',3,'V = V₀(1 + ε_A·X).'),
   SQ('¿Y si el recipiente fuera rígido?',['El volumen no cambia y sube la presión total','Sube el volumen','Baja la presión','Nada cambia'],'Recipiente rígido: P_T = P_T0(1 + ε·X).')]}}
 ]);
+
+Object.assign(GX,NUGX);
