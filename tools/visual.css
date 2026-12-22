@@ -81,3 +81,8 @@
 .fx .fxk{overflow-x:auto;overflow-y:hidden;padding:4px 0;font-size:1.08em}.fx .fxk+.fxk{border-top:1px dashed color-mix(in srgb, currentColor 20%, transparent)}
 .fx .katex{color:inherit}
 .body .mi .katex{font-size:1.05em}
+/* animaciones */
+@keyframes flowd{to{stroke-dashoffset:-28}}.flowd{animation:flowd .6s linear infinite}
+.simbt{display:flex;gap:8px;margin-top:8px}.simbt .btn{flex:1;min-height:44px}
+.sim .chips{margin:6px 0}
+@media (prefers-reduced-motion:reduce){.flowd{animation:none}}
