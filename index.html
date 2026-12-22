@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alquimik</title>
-<meta name="description" content="Alquimik: juego de repaso tipo Duolingo con los 19 ramos de ingeniería civil química de la malla PUCV, ordenados por año y basados en el material de cada curso y sus profesores: balances, termodinámica, fenómenos de transporte, separaciones con adsorción, reactores, electroquímica, ambiental, control, economía y diseño de plantas. Lecciones con diagramas, preguntas de predicción, ejercicios guiados y desafío final. Interfaz oscura para celular.">
+<meta name="description" content="Alquimik: repaso de ingeniería civil química tipo juego, ramo por ramo según la malla. Lecciones autosuficientes con diagramas, animaciones y simuladores, preguntas de predicción, ejercicios guiados, desafíos con amigos y duelos en vivo.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
@@ -300,7 +300,7 @@ h1,h2,h3,p{margin:0}
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 
-<script src="app.js?v=9bcae14cd6"></script>
+<script src="app.js?v=c767211983"></script>
 
 <style>
 /* zona segura arriba (notch / Dynamic Island) en todas las pantallas */
@@ -402,6 +402,11 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .rtimer{display:flex;align-items:center;gap:10px;margin:0 0 12px}.rtimer span{flex:1;height:8px;border-radius:6px;background:var(--line,#e3e7ee);overflow:hidden}.rtimer i{display:block;height:100%;background:#4f8cff;border-radius:6px;transition:width .25s linear}
 .rtimer b{font-size:14px;min-width:56px;text-align:right;color:var(--mu)}.rtimer.hot i{background:#ef476f}.rtimer.hot b{color:#ef476f}.rtimer.stop{opacity:.5}
 .rvis{margin:4px 0 12px}.rvb{margin-top:10px;padding:12px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e3e7ee)}.rvb .nh{display:block;margin-bottom:6px}
+/* títulos de las tarjetas en color de texto, no gris */
+.mode b{color:var(--ink)}
+/* barra inferior: cubrir el borde de iOS bajo la barra */
+.tabs{padding-bottom:max(env(safe-area-inset-bottom),6px)}
+.tabs::after{content:'';position:absolute;left:0;right:0;top:100%;height:160px;background:inherit}
 @media (prefers-color-scheme: light){
 :root{color-scheme:light;--bg:#f4f6fa;--s1:#ffffff;--s2:#e9edf3;--ln:#d5dce6;--ink:#17202c;--mu:#5d6b7c;--ok:#2bc483;--okd:#1c9a64;--bad:#f0584b;--badd:#b8443a;--xp:#ffbf1f;--pri:#3d7bf0;--prid:#2f62c4}
 .hero{background:linear-gradient(160deg,#ffffff,#eef2f8)}

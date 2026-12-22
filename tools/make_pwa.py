@@ -139,7 +139,7 @@ rep('<link rel="apple-touch-icon" href="kimi512.png">\n<link rel="icon" type="im
     '<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">\n'
     '<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">\n')
 m = re.search(r'<meta name="claude:search" content="([^"]*)">\n', h)
-desc = m.group(1)
+desc = 'Alquimik: repaso de ingeniería civil química tipo juego, ramo por ramo según la malla. Lecciones autosuficientes con diagramas, animaciones y simuladores, preguntas de predicción, ejercicios guiados, desafíos con amigos y duelos en vivo.'
 h = h.replace(m.group(0), f'<meta name="description" content="{desc}">\n')
 
 # registrar service worker + pedir almacenamiento persistente

@@ -475,3 +475,11 @@ P+=[
  ("Preguntas de {scope}. {LV?",
   "Preguntas de {scope}. Cada pregunta tiene su propio tiempo según lo larga que es; si se acaba, cuenta como mala.{reto.calc===false?' Algunas traen apoyo visual.':''} {LV?"),
 ]
+
+# ---- versus: íconos distintos ----
+P+=[
+ ("color:'#4f8cff'}}>{ICON.cup}</span><span><b>Unirme a un duelo en vivo</b><span>Ingresa el código que te mandó tu amigo y respondan al mismo tiempo.</span>",
+  "color:'#4f8cff'}}><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.4\" strokeLinejoin=\"round\" strokeLinecap=\"round\"><path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/></svg></span><span><b>Unirme a un duelo en vivo</b><span>Ingresa el código de 5 letras que te mandó tu amigo y respondan las mismas preguntas al mismo tiempo.</span>"),
+ ("color:'#ff9a3c'}}>{ICON.cup}</span><span><b>Crear un desafío o duelo</b><span>Elige toda la carrera, un semestre o los ramos que quieras. Juega por link (cada uno a su tiempo) o en vivo, al mismo tiempo.</span>",
+  "color:'#ff9a3c'}}><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.4\" strokeLinejoin=\"round\" strokeLinecap=\"round\"><path d=\"M4 21V4h11l-1 4 6 0-2 6h-9\"/><path d=\"M4 14h10\"/></svg></span><span><b>Crear un desafío o duelo</b><span>Elige toda la carrera, un semestre o los ramos, con o sin calculadora. Juega por link (cada uno cuando pueda) o en vivo. Cada pregunta tiene tiempo.</span>"),
+]
