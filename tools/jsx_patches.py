@@ -445,3 +445,15 @@ P+=[
  ("const scope=(reto.tp&&reto.tp.length)?reto.tp.filter(t=>TOP[t]).map(t=>TOP[t].n).join(', '):'toda la carrera';",
   "const scope=((reto.tp&&reto.tp.length)?reto.tp.filter(t=>TOP[t]).map(t=>TOP[t].n).join(', '):'toda la carrera')+(reto.calc===false?' (sin calculadora)':'');"),
 ]
+
+# ---- quiz de vidas ligado a fallos y a lo ya jugado ----
+P+=[
+ ("  const startVidas=t=>{const tp=t&&TOP[t]?[t]:topics;setMode('vidas');setVq({i:1,ok:0,tp,done:false});setView('play');const q=nextQuestion('quiz',tp,recent.current);recent.current=[...recent.current,q.gn||q.id].slice(-24);show(q)};",
+  "  const startVidas=t=>{const tp=t&&TOP[t]?[t]:topics;const ps=pauseGet();const qs=vidasPick(t&&TOP[t]?t:null,fallos,prog,ps?[ps.id]:[],recent.current);setMode('vidas');setVq({i:1,ok:0,tp,done:false,qs});setView('play');const q=qs?qs[0]:nextQuestion('quiz',tp,recent.current);recent.current=[...recent.current,q.gn||q.id].slice(-24);show(q)};"),
+ ("      setVq(v=>({...v,i:v.i+1}));const q=nextQuestion('quiz',vq.tp,recent.current);",
+  "      setVq(v=>({...v,i:v.i+1}));const q=vq.qs&&vq.qs[vq.i]?vq.qs[vq.i]:nextQuestion('quiz',vq.tp,recent.current);"),
+ ("Quiz de vidas: 10 preguntas nuevas del ramo, y según tu nota recuperas de 1 a 4.",
+  "Quiz de vidas: 10 preguntas de lecciones que ya jugaste, partiendo por los temas de tus fallos y con más cálculo y casos de \u201c¿qué pasaría?\u201d. Según tu nota recuperas de 1 a 4."),
+ ("<b>Quiz de vidas</b><span>10 preguntas de los ramos elegidos abajo.",
+  "<b>Quiz de vidas</b><span>10 preguntas de lecciones que ya jugaste, partiendo por los temas de tus fallos."),
+]

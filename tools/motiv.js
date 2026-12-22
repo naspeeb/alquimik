@@ -35,3 +35,27 @@ const retoPick=(tp,calc=true)=>{const pool=BANK.filter(q=>(!tp.length||tp.includ
 const retoLink=o=>location.origin+location.pathname+'#reto='+b64e(JSON.stringify(o));
 const retoRead=()=>{try{const m=location.hash.match(/#reto=([\w-]+)/);if(!m)return null;const o=JSON.parse(b64d(m[1]));if(!o||!Array.isArray(o.i))return null;return o}catch(e){return null}};
 const fmtS=s=>s>=60?Math.floor(s/60)+' min '+(s%60)+' s':s+' s';
+/* Quiz de vidas: solo de lecciones ya jugadas, partiendo por temas de los fallos y con más cálculo y "¿qué pasaría?" */
+const vidasPick=(t,fallos,prog,extra,recent)=>{
+  const hard=q=>(q.kind==='whatif'?2:0)+(isCalcQ(q)?2:0)+((q.choices||[]).length>=4?0:-1);
+  const tried=new Set([...Object.keys(prog||{}),...(extra||[]),...(fallos||[]).map(f=>f.q&&f.q.l).filter(Boolean)]);
+  const okQ=q=>q&&q.choices&&q.choices.length>=3&&tried.has(q.l);
+  const scope=pool=>t?pool.filter(q=>q.topic===t):pool;
+  let pool=scope(BANK.filter(okQ));if(pool.length<VQN)pool=BANK.filter(okQ);
+  if(pool.length<VQN)return null;
+  const fl=(fallos||[]).map(f=>f.q).filter(q=>q&&(!t||q.topic===t||pool.some(p=>p.l===q.l)));
+  const fids=new Set(fl.map(q=>q.id)),rec=new Set(recent||[]);
+  const sortH=a=>shuf(a).sort((x,y)=>hard(y)-hard(x));
+  const out=[],used=new Set(),add=q=>{if(q&&!used.has(q.id)&&!fids.has(q.id)&&out.length<VQN){used.add(q.id);out.push(q)}};
+  /* 0) hasta 2 de los propios fallos pendientes, para poder superarlos */
+  shuf((fallos||[]).filter(f=>f.q&&fids.has(f.q.id)&&pool.some(p=>p.id===f.q.id)&&(!f.due||f.due<=Date.now()))).slice(0,2).forEach(f=>{if(!used.has(f.q.id)){used.add(f.q.id);out.push(f.q)}});
+  /* 1) hasta 6 preguntas hermanas de los fallos (misma lección, otra pregunta), las más difíciles primero */
+  const byL={};fl.forEach(q=>{byL[q.l]=byL[q.l]||sortH(pool.filter(p=>p.l===q.l&&!rec.has(p.id)))});
+  const ls=Object.keys(byL);for(let k=0;out.length<6&&ls.some(l=>byL[l].length);k++){const l=ls[k%ls.length];add(byL[l].shift())}
+  /* 2) el resto: lecciones ya jugadas, priorizando cálculo y "¿qué pasaría?" */
+  const rest=sortH(pool.filter(p=>!used.has(p.id)&&!rec.has(p.id)));
+  const hardR=rest.filter(q=>hard(q)>=2),easyR=rest.filter(q=>hard(q)<2);
+  [...hardR.slice(0,VQN),...easyR].forEach(add);
+  if(out.length<VQN)sortH(pool).forEach(add);
+  return shuf(out).map(q=>({...q,fromF:byL[q.l]!==undefined}));
+};
