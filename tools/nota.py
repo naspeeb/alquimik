@@ -52,6 +52,12 @@ NOTA=[
 ("f:'VAN = −I₀ + Σ FCN/(1 + i)^t'","f:'VAN = −I₀ + Σ FCN_j/(1 + i)ʲ'"),
 # --- Ingeniería Ambiental: emisión E y velocidad del viento u
 ("La concentración baja con la velocidad del viento y con la altura efectiva.',f:'C ∝ Q/(u·σy·σz)'","La concentración sube con la tasa de emisión E (g/s) y baja con la velocidad del viento u y con la altura efectiva H.',f:'C ∝ E/(2π·u·σy·σz)'"),
+  ["b:'Signo + para celdas electrolíticas (hay que aplicar más) y − para galvánicas (se obtiene menos). La potencia es corriente por voltaje.',f:'ΔV = E ± Σ|η| ± I·R ± ΔVt ;  W = I·ΔV'","b:'ΔV es el voltaje real de la celda y ΔE el potencial termodinámico (E cátodo − E ánodo). Ση suma los sobrepotenciales de los electrodos, I·R es la caída óhmica en el electrolito y ΔV_t el aumento del voltaje con el tiempo por cambios en la superficie del electrodo. Signo + para celdas electrolíticas (hay que aplicar más) y − para galvánicas (se obtiene menos). El costo de producción es la potencia W = I·ΔV: la producción fija I, así que la ingeniería apunta a bajar ΔV.',f:'ΔV = ΔE ± Ση ± I·R ± ΔV_t ;  W = I·ΔV'"],
+  ["f:'Y = P_v·M_v / ((P − P_v)·M_g)'","f:'Y = P_v·PM_v / ((P − P_v)·PM_G) = P^s·γ·PM_v / ((P − P^s·γ)·PM_G)'"],
+  ["f:'HR = P_v / P_sat(T)',d:'psy'","f:'γ = P_v / P^s(T)',d:'psy'"],
+  ["entre 30 y 180 °F el material usa Cp","entre 30 y 180 °F se usa Cp"],
+  ["f:'(Y_s − Y₁)·Δh_v = (Cp_g + Cp_v·Y₁)·(t₁ − t_s)'","f:'T^s = T₁ − (Y^s − Y₁)·Δh_v^s/(Cp_G + Cp_v·Y₁)'"],
+  ["{h:'Bulbo húmedo',b:'Es la temperatura de una pequeña cantidad de agua que se evapora en un flujo de aire, cuando el calor que recibe por convección iguala al que gasta en evaporar. Para aire-agua coincide con la temperatura de saturación adiabática.'}","{h:'Bulbo húmedo',b:'Es la temperatura de una pequeña cantidad de agua que se evapora en un flujo de aire, cuando el calor que recibe por convección, h_c·A·(T − T_bh), iguala al que gasta en evaporar, K_Y·A·(Y^bh − Y)·Δh_v^bh. K_Y es el coeficiente de transferencia de masa y Y^bh la humedad saturada a T_bh. Para aire-agua coincide con la temperatura de saturación adiabática.',f:'T_bh = T − (Y^bh − Y)·K_Y·Δh_v^bh/h_c'}"],
 ]
 def apply(jsx,log):
     for a,b in NOTA:
