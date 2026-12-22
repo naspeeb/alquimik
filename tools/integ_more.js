@@ -108,7 +108,7 @@ function integPatch(){
  };
  const EXTRA={'int-cstr':{t:'prev',s:0},'int-reciclo':{t:'cp',s:0},'int-bomba':{t:'ctrl',s:0},'int-cobre':{t:'prev',s:0}};
  /* si están el ramo base y el que lo amplía, queda solo el mayor */
- const MAYOR={bme:'cp',reac:'rq2',fing:'bme',tg:'tq'};
+ const MAYOR={bme:'cp'};
  INTEG.forEach(I=>{
   if(NC[I.id])I.nc=NC[I.id];
   const X=EXTRA[I.id];
