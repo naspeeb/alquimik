@@ -231,3 +231,43 @@ P+=[
  ("    {!ans.ok&&!ans.flash&&<p className=\"ans\">Respuesta: {cur.q.choices[0]}</p>}\n    <p className=\"exp\">{ans.flash?'La guardé en Fallos para que la reintentes después.':cur.q.exp}</p>",
   "    {!ans.ok&&!ans.flash&&ctx!=='retry'&&<p className=\"ans\">Respuesta: {cur.q.choices[0]}</p>}\n    <p className=\"exp\">{ans.flash?'La guardé en Fallos para que la reintentes después.':!ans.ok&&ctx==='retry'?'Sigue en tu lista de fallos. No te muestro la respuesta: repasa la materia del nivel y vuelve a pensarla.':cur.q.exp}</p>"),
 ]
+
+# Desafío a un amigo (por link)
+P+=[
+ ("  const [vq,setVq]=useState(null);\n",
+  "  const [vq,setVq]=useState(null);const [reto,setReto]=useState(null);\n"),
+ ("  const startVidas=t=>{",
+  "  const startReto=(ids,from)=>{const qs=ids.map(id=>BANK.find(q=>q.id===id)).filter(Boolean);if(qs.length<3){setToast('Ese desafío no está disponible en esta versión');return}setMode('reto');setReto({ids:qs.map(q=>q.id),qs,i:0,ok:0,t0:Date.now(),from:from||null,done:false});setView('play');show(qs[0])};\n  useEffect(()=>{const o=retoRead();if(!o)return;try{history.replaceState(null,'',location.pathname)}catch(e){}setMode('reto');setReto({ids:o.i,qs:[],intro:true,from:o.n!=null?{n:o.n||'Alguien',s:o.s,t:o.t,tot:o.i.length}:null});setView('play')},[]);\n  const startVidas=t=>{"),
+ ("    if(view==='play'&&mode==='vidas')setVq(v=>v&&{...v,ok:v.ok+(ok?1:0)});\n",
+  "    if(view==='play'&&mode==='vidas')setVq(v=>v&&{...v,ok:v.ok+(ok?1:0)});\n    if(view==='play'&&mode==='reto')setReto(v=>v&&{...v,ok:v.ok+(ok?1:0)});\n"),
+ ("    if(mode==='vidas'){if(vq.i>=VQN){",
+  "    if(mode==='reto'){const i=reto.i+1;if(i>=reto.qs.length){setReto(v=>({...v,done:true,secs:Math.round((Date.now()-v.t0)/1000)}));setCur(null);setAns(null);buzz([30,40,30]);return}setReto(v=>({...v,i}));show(reto.qs[i]);return}\n    if(mode==='vidas'){if(vq.i>=VQN){"),
+ ("    if(mode==='vidas'&&vq&&vq.done){",
+  """    if(mode==='reto'&&reto&&(reto.intro||reto.done)){const f=reto.from;
+      if(reto.intro)return (<>{Top}<div className="wrap"><div className="res pop">
+        <div className="nhk"><Kimi stage={stage} mood="wow" fill={prc/100} size={110}/></div>
+        <h2>{f?`${f.n} te desafía`:'Desafío de 10 preguntas'}</h2>
+        {f&&<p>{f.n} sacó <b>{f.s}/{f.tot}</b> en <b>{fmtS(f.t)}</b>. Responde las mismas preguntas y compara.</p>}
+        <p className="note">No gastas vidas. Las que falles quedan en Fallos.</p>
+        <div className="stack12"><button className="btn" onClick={()=>startReto(reto.ids,f)}>Aceptar el desafío</button><button className="btn ghost" onClick={()=>{setReto(null);home('path')}}>Ahora no</button></div></div></div>{Toast()}</>);
+      const me=reto.ok,tot=reto.qs.length,win=f?(me>f.s||(me===f.s&&reto.secs<f.t)):null,tie=f&&me===f.s&&reto.secs===f.t;
+      const share=async()=>{let n=name;if(!n){n=(prompt('¿Con qué nombre te ven tus amigos?')||'').trim().slice(0,20);if(n)setName(n)}
+        const url=retoLink({i:reto.ids,n:n||'Un amigo',s:me,t:reto.secs});const txt=f?`Hice ${me}/${tot} en ${fmtS(reto.secs)} en tu desafío de Alquimik. ¿Revancha?`:`Te desafío en Alquimik: hice ${me}/${tot} en ${fmtS(reto.secs)}. ¿Me superas?`;
+        try{if(navigator.share){await navigator.share({title:'Desafío Alquimik',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+        try{await navigator.clipboard.writeText(txt+' '+url);setToast('Link copiado, pégalo en tu chat')}catch(e){setToast(url)}};
+      return (<>{Top}<div className="wrap"><div className="res pop">{(win||!f)&&me>=tot/2&&<Confetti/>}
+        <div className="nhk"><Kimi stage={stage} mood={f?(win?'party':tie?'ok':'sad'):(me>=tot*0.7?'party':'ok')} fill={prc/100} size={110}/></div>
+        <h2>{f?(tie?'¡Empate!':win?`¡Le ganaste a ${f.n}!`:`${f.n} ganó esta vez`):'¡Desafío listo!'}</h2>
+        <div className="big3"><div><b style={{color:'var(--ok)'}}>{me}/{tot}</b><span>Tú</span></div><div><b>{fmtS(reto.secs)}</b><span>Tu tiempo</span></div>{f?<div><b style={{color:'#ff9a3c'}}>{f.s}/{f.tot}</b><span>{f.n} · {fmtS(f.t)}</span></div>:<div><b>{nota1(notaCL(me/tot))}</b><span>Nota</span></div>}</div>
+        <p className="note">{f?'Gana quien acierta más; si empatan, el más rápido. Mándale tu resultado para que intente la revancha.':'Comparte el link: tus amigos responden las mismas preguntas y ven tu puntaje.'}</p>
+        <div className="stack12"><button className="btn" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button><button className="btn ghost" onClick={()=>{setReto(null);home('games')}}>Salir</button></div></div></div>{Toast()}</>);}
+    if(mode==='vidas'&&vq&&vq.done){"""),
+ ("mode==='vidas'?`Quiz de vidas · ${vq.i}/${VQN}`:GAMES[mode].n;",
+  "mode==='vidas'?`Quiz de vidas · ${vq.i}/${VQN}`:mode==='reto'?`Desafío · ${reto.i+1}/${reto.qs.length}`:GAMES[mode].n;"),
+ ("<small>{mode==='vidas'?`${vq.ok} ✓`:",
+  "<small>{mode==='reto'?`${reto.ok} ✓`:mode==='vidas'?`${vq.ok} ✓`:"),
+ ("onClick={()=>{if(mode==='vidas'){setVq(null);home('path');setToast('Quiz de vidas cancelado');return}",
+  "onClick={()=>{if(mode==='reto'){setReto(null);home('games');return}if(mode==='vidas'){setVq(null);home('path');setToast('Quiz de vidas cancelado');return}"),
+ ("Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n",
+  "Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n      <button className=\"mode\" onClick={()=>startReto(retoPick(topics).map(q=>q.id),null)}><span className=\"ic\" style={{background:'color-mix(in srgb, #ff9a3c 20%, transparent)',color:'#ff9a3c'}}>{ICON.cup}</span><span><b>Desafío a un amigo</b><span>Respondes 10 preguntas de los ramos elegidos abajo y mandas el link: tus amigos responden las mismas y comparan puntaje y tiempo.</span></span></button>\n"),
+]
