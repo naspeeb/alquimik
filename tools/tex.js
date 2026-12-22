@@ -42,7 +42,7 @@ function txEmit(T,a,b){let o='';
     if(t.k==='g'){o+=TX_GR[t.v]+' ';continue}
     if(t.k==='w'){const w=t.v;if(TX_FN.has(w))o+='\\'+w+' ';else if(w==='erf')o+='\\operatorname{erf}';else if(TX_UN.has(w)&&w.length>=2&&T[i-1]&&(T[i-1].k==='/'||T[i-1].k==='num'||(T[i-1].k==='op'&&T[i-1].v==='·'&&T[i-2]&&T[i-2].k==='w'&&TX_UN.has(T[i-2].v))))o+='\\mathrm{'+w+'}';else if(w.length===1)o+=w;else if(w.length<=3&&!/[áéíóúñÁÉÍÓÚ ]/.test(w))o+='\\mathit{'+w+'}';else o+='\\text{'+w+'}';continue}
     if(t.k==='acc'){o+=TX_ACC[t.m]+'{'+t.b+'}';continue}
-    if(t.k==='sub'||t.k==='sup'){const v=/^[0-9+\-]+$/.test(t.v)||t.v.length===1&&/[A-Za-z]/.test(t.v)?t.v:/^[A-Za-z0-9áéíóúñ,]+$/.test(t.v)?'\\text{'+t.v+'}':u2tex(t.v).replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>(/[-+]/.test(a)?'('+a+')':a)+'/'+(/[-+]/.test(b)?'('+b+')':b));o+=(t.k==='sub'?'_{':'^{')+v+'}';continue}
+    if(t.k==='sub'||t.k==='sup'){const v=/^[0-9+\-]+$/.test(t.v)||t.v.length===1&&/[A-Za-z]/.test(t.v)||/^[ijkmn]{2}$/.test(t.v)?t.v:/^[A-Za-z0-9áéíóúñ,]+$/.test(t.v)?'\\text{'+t.v+'}':u2tex(t.v).replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>(/[-+]/.test(a)?'('+a+')':a)+'/'+(/[-+]/.test(b)?'('+b+')':b));o+=(t.k==='sub'?'_{':'^{')+v+'}';continue}
     if(t.k==='('||t.k===')'){o+=t.k==='('?'\\left(':'\\right)';continue}
     if(t.k==='/'){o+='/';continue}
     if(t.v==='√'||t.v==='∛'){const B=txAtom(T,i+1);if(B){const inn=T[B[0]].k==='('?[B[0]+1,B[1]-1]:B;o+=(t.v==='∛'?'\\sqrt[3]{':t.idx?'\\sqrt['+t.idx+']{':'\\sqrt{')+txEmit(T,inn[0],inn[1])+'}';i=B[1]-1;continue}}

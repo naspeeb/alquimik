@@ -1,3 +1,4 @@
+import re
 """Convierte alquimik.html (artifact) en una PWA estática lista para GitHub Pages.
 uso: python3 make_pwa.py <alquimik.html> <kimi512.png> <salida/>"""
 import sys, os, re, shutil, subprocess, hashlib, json
@@ -45,6 +46,7 @@ jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'guided_more.js')).
 sys.path.insert(0, HERE)
 import jsx_patches
 jsx = jsx_patches.apply(jsx)
+
 # lecciones legibles: cuerpo en párrafos y fórmulas con KaTeX
 for _a, _b in (('<p>{pc.b}</p>', '<Body t={pc.b}/>'), ('<p>{c.b}</p>', '<Body t={c.b}/>'),
                ('{pc.f&&<div className="fx">{pc.f}</div>}', '{pc.f&&<Fx f={pc.f}/>}'), ('{c.f&&<div className="fx">{c.f}</div>}', '{c.f&&<Fx f={c.f}/>}'), ('<SimBox c={c}/>', '<SimBox c={c}/><AnimBox c={c}/>'), ('<SimBox c={pc}/>', '<SimBox c={pc}/><AnimBox c={pc}/>')):
@@ -55,7 +57,13 @@ _ver = open(os.path.join(HERE, 'VERSION')).read().strip()
 _bid = _dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%d') + '.' + hashlib.sha256(jsx.encode()+b''.join(open(os.path.join(HERE,f),'rb').read() for f in sorted(os.listdir(HERE)) if f.endswith(('.js','.css','.py')))).hexdigest()[:6]
 jsx = jsx.replace('const EXIG=0.5;', f"const APP_VER='{_ver}',APP_BUILD='{_bid}';const EXIG=0.5;", 1)
 jsx = jsx.replace('const LESSONS = UNITS.flatMap', open(os.path.join(HERE, 'newu.js')).read() + open(os.path.join(HERE, 'fing.js')).read() + open(os.path.join(HERE, 'bme_more.js')).read() + open(os.path.join(HERE, 'prev_more.js')).read() + open(os.path.join(HERE, 'mf_more.js')).read() + open(os.path.join(HERE, 'amb_more.js')).read() + open(os.path.join(HERE, 'opu_more.js')).read() + open(os.path.join(HERE, 'tg_more.js')).read() + open(os.path.join(HERE, 'reac_more.js')).read() + open(os.path.join(HERE, 'num_more.js')).read() + open(os.path.join(HERE, 'dpp_more.js')).read() + open(os.path.join(HERE, 'eco_more.js')).read() + open(os.path.join(HERE, 'tm_more.js')).read() + open(os.path.join(HERE, 'tc_more.js')).read() + open(os.path.join(HERE, 'cp_more.js')).read() + 'const LESSONS = UNITS.flatMap', 1)
-jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + open(os.path.join(HERE, 'reac_ortiz.js')).read() + open(os.path.join(HERE, 'bme_gen.js')).read() + open(os.path.join(HERE, 'plan.js')).read() + open(os.path.join(HERE, 'motiv.js')).read() + open(os.path.join(HERE, 'qrlib.js')).read() + open(os.path.join(HERE, 'rank.js')).read() + open(os.path.join(HERE, 'dg_fix.js')).read() + open(os.path.join(HERE, 'clean.js')).read() + open(os.path.join(HERE, 'selfsuf.js')).read() + open(os.path.join(HERE, 'tex.js')).read() + open(os.path.join(HERE, 'vis2.js')).read() + open(os.path.join(HERE, 'reto_t.js')).read() + 'const EXIG=0.5;', 1)
+jsx = jsx.replace('const EXIG=0.5;', open(os.path.join(HERE, 'dgtheme.js')).read() + open(os.path.join(HERE, 'features.js')).read() + open(os.path.join(HERE, 'more_q.js')).read() + open(os.path.join(HERE, 'visual.js')).read() + open(os.path.join(HERE, 'kimi.js')).read() + open(os.path.join(HERE, 'reac_ortiz.js')).read() + open(os.path.join(HERE, 'bme_gen.js')).read() + open(os.path.join(HERE, 'plan.js')).read() + open(os.path.join(HERE, 'motiv.js')).read() + open(os.path.join(HERE, 'qrlib.js')).read() + open(os.path.join(HERE, 'rank.js')).read() + open(os.path.join(HERE, 'dg_fix.js')).read() + open(os.path.join(HERE, 'clean.js')).read() + open(os.path.join(HERE, 'selfsuf.js')).read() + open(os.path.join(HERE, 'tex.js')).read() + open(os.path.join(HERE, 'vis2.js')).read() + open(os.path.join(HERE, 'reto_t.js')).read() + open(os.path.join(HERE, 'dg2.js')).read() + 'const EXIG=0.5;', 1)
+_dgx = jsx.index('const DGX_L=')
+_head, _tail = jsx[:_dgx], jsx[_dgx:]
+_k = _tail.index('\n') + 1
+_tail = _tail[:_k] + re.sub(r"=\"(#(?:3a2a1c|16303a|26303f|1d3330|4a5568|1d4d3a|4d2a1d))\"", r"={DGX('\1')}", re.sub(r"(?<!DGX\()'(#(?:3a2a1c|16303a|26303f|1d3330|4a5568|1d4d3a|4d2a1d))'", r"DGX('\1')", _tail[_k:]))
+_head = re.sub(r"=\"(#(?:3a2a1c|16303a|26303f|1d3330|4a5568|1d4d3a|4d2a1d))\"", r"={DGX('\1')}", re.sub(r"(?<!DGX\()'(#(?:3a2a1c|16303a|26303f|1d3330|4a5568|1d4d3a|4d2a1d))'", r"DGX('\1')", _head))
+jsx = _head + _tail
 open('/tmp/app.jsx', 'w').write(jsx)
 subprocess.run([os.path.join(NM, '.bin/esbuild'), '/tmp/app.jsx', '--loader:.jsx=jsx',
                 '--jsx-factory=React.createElement', '--jsx-fragment=React.Fragment',
