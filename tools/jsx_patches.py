@@ -271,3 +271,37 @@ P+=[
  ("Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n",
   "Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n      <button className=\"mode\" onClick={()=>startReto(retoPick(topics).map(q=>q.id),null)}><span className=\"ic\" style={{background:'color-mix(in srgb, #ff9a3c 20%, transparent)',color:'#ff9a3c'}}>{ICON.cup}</span><span><b>Desafío a un amigo</b><span>Respondes 10 preguntas de los ramos elegidos abajo y mandas el link: tus amigos responden las mismas y comparan puntaje y tiempo.</span></span></button>\n"),
 ]
+P+=[
+ ("<button className=\"mode\" onClick={()=>startReto(retoPick(topics).map(q=>q.id),null)}>",
+  "<button className=\"mode\" onClick={()=>{setMode('reto');setReto({setup:true,sel:[]});setView('play')}}>"),
+ ("<span>Respondes 10 preguntas de los ramos elegidos abajo y mandas el link: tus amigos responden las mismas y comparan puntaje y tiempo.</span>",
+  "<span>Elige toda la carrera, un semestre o los ramos que quieras. Respondes 10 preguntas y mandas el link: tus amigos responden las mismas y comparan puntaje y tiempo.</span>"),
+ ("    if(mode==='reto'&&reto&&(reto.intro||reto.done)){const f=reto.from;\n",
+  """    if(mode==='reto'&&reto&&reto.setup){const sel=reto.sel,sems=[...new Set(ORDER.map(t=>SEM[t]))].sort((a,b)=>a-b);
+      const tog=ts=>setReto(v=>{const all=ts.every(t=>v.sel.includes(t));return {...v,sel:all?v.sel.filter(t=>!ts.includes(t)):[...new Set([...v.sel,...ts])]}});
+      return (<>{Top}<div className="wrap">
+        <div className="ptop"><button className="back" aria-label="Volver" onClick={()=>{setReto(null);home('games')}}>‹</button><h3>Desafío a un amigo</h3><small>{sel.length?sel.length+' ramos':'Toda la carrera'}</small></div>
+        <p className="hint">¿De qué quieres el desafío? Sin selección, las preguntas son de toda la carrera.</p>
+        <div className="chips"><button className={'chip'+(sel.length?'':' on')} onClick={()=>setReto(v=>({...v,sel:[]}))}>Toda la carrera</button></div>
+        <h2 className="sec">Por semestre</h2>
+        <div className="chips">{sems.map(s=>{const ts=ORDER.filter(t=>SEM[t]===s);const on=ts.every(t=>sel.includes(t));return <button key={s} className={'chip'+(on?' on':'')} onClick={()=>tog(ts)}>{s}° semestre</button>})}</div>
+        <h2 className="sec">Por ramo</h2>
+        <div className="chips">{ORDER.map(t=><button key={t} className={'chip'+(sel.includes(t)?' on':'')} style={{'--c':TOP[t].c}} onClick={()=>tog([t])}>{TOP[t].n}</button>)}</div>
+        <div className="stack12" style={{marginTop:18}}><button className="btn" onClick={()=>startReto(retoPick(sel).map(q=>q.id),null,sel)}>Empezar el desafío</button></div>
+      </div>{Toast()}</>);}
+    if(mode==='reto'&&reto&&(reto.intro||reto.done)){const f=reto.from;
+      const scope=(reto.tp&&reto.tp.length)?reto.tp.filter(t=>TOP[t]).map(t=>TOP[t].n).join(', '):'toda la carrera';
+"""),
+ ("  const startReto=(ids,from)=>{",
+  "  const startReto=(ids,from,tp)=>{"),
+ ("setReto({ids:qs.map(q=>q.id),qs,i:0,ok:0,t0:Date.now(),from:from||null,done:false});",
+  "setReto(v=>({ids:qs.map(q=>q.id),qs,i:0,ok:0,t0:Date.now(),from:from||null,done:false,tp:tp||(v&&v.tp)||[]}));"),
+ ("setReto({ids:o.i,qs:[],intro:true,",
+  "setReto({ids:o.i,qs:[],intro:true,tp:Array.isArray(o.r)?o.r:[],"),
+ ("        {f&&<p>{f.n} sacó <b>{f.s}/{f.tot}</b> en <b>{fmtS(f.t)}</b>. Responde las mismas preguntas y compara.</p>}",
+  "        {f&&<p>{f.n} sacó <b>{f.s}/{f.tot}</b> en <b>{fmtS(f.t)}</b>. Responde las mismas preguntas y compara.</p>}\n        <p className=\"note\">Preguntas de {scope}.</p>"),
+ ("const url=retoLink({i:reto.ids,n:n||'Un amigo',s:me,t:reto.secs});",
+  "const url=retoLink({i:reto.ids,n:n||'Un amigo',s:me,t:reto.secs,r:reto.tp||[]});"),
+ ("        <p className=\"note\">{f?'Gana quien acierta más;",
+  "        <p className=\"note\">Preguntas de {scope}. {f?'Gana quien acierta más;"),
+]

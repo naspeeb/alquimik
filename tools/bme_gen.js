@@ -73,3 +73,18 @@ GX.opu=(GX.opu||[]).concat([
    SN('¿HTU?',HTU,[L/(ka*S),HTU*a/100,L/(a*S)],'pie',3,'HTU = L/(k′·a·S).'),
    SN('¿Altura de relleno?',Z,[NTU+HTU,Z/2,Z*2],'pie',2,'Z = NTU × HTU.')]}}
 ]);
+GX.tg=(GX.tg||[]).concat([
+ ()=>{const r=pick([7,8,9,10]),T1=rnd(280,310,5),P1=pick([0.95,1,1.01]),q=rnd(1200,2000,100),g=1.4,cv=0.718;const T2=T1*Math.pow(r,g-1),P2=P1*Math.pow(r,g),T3=T2+q/cv,T4=T3/Math.pow(r,g-1),eta=1-1/Math.pow(r,g-1);
+  return {st:`Un ciclo Otto ideal funciona con aire (γ = 1,4; cv = 0,718 kJ/kg·K). Al inicio de la compresión está a ${P1} bar y ${T1} K. La razón de compresión es ${r} y se agregan ${q} kJ/kg a volumen constante.`,steps:[
+   SN('¿Temperatura al final de la compresión?',T2,[T1*r,T1*Math.pow(r,g),T2*0.8],'K',0,'T₂ = T₁·r^(γ−1).'),
+   SN('¿Presión al final de la compresión?',P2,[P1*r,P2*1.5,P1*Math.pow(r,g-1)],'bar',1,'P₂ = P₁·r^γ.'),
+   SN('¿Temperatura máxima del ciclo?',T3,[T2+q/1.005,T3*1.2,q/cv],'K',0,'T₃ = T₂ + q/cv (calor a volumen constante).'),
+   SN('¿Temperatura al final de la expansión?',T4,[T3/r,T4*0.8,T1+q/cv],'K',0,'T₄ = T₃/r^(γ−1).'),
+   SN('¿Eficiencia térmica?',eta*100,[(1-1/r)*100,eta*80,(1-T1/T3)*100],'%',1,'η = 1 − 1/r^(γ−1). También 1 − (T₄ − T₁)/(T₃ − T₂).')]}},
+ ()=>{const V=rnd(400,1500,100),Q=rnd(100,800,50),y0=pick([5e-5,1e-4,2e-4,5e-4]),yl=1e-6;const tau=V/Q,t=tau*Math.log(y0/yl);
+  return {st:`Una fuga libera un gas tóxico que queda uniformemente distribuido en un laboratorio de ${V} m³, con fracción molar ${nf(y0*1e6,0)}·10⁻⁶. Un ventilador extrae ${Q} m³/min y entra aire limpio por una válvula de retención. El límite seguro es 1,0·10⁻⁶. Considera mezcla perfecta y P y T constantes.`,steps:[
+   SQ('¿Qué modelo describe la fracción en la sala?',['Tanque agitado: y = y₀·e^(−Qt/V)','Lineal: y = y₀ − Qt','Constante: no cambia','Crece con el tiempo'],'Balance del contaminante: V·dy/dt = −Q·y.'),
+   SN('¿Tiempo característico V/Q?',tau,[Q/V,tau*2,V*Q/1000],'min',2,'τ = V/Q.'),
+   SN('¿Tiempo para llegar al límite seguro?',t,[tau*(y0/yl)/1000,t/2,tau],'min',1,'t = (V/Q)·ln(y₀/y_lím).'),
+   SQ('Si se duplicara el caudal del ventilador, ese tiempo:',['Se reduce a la mitad','Se duplica','No cambia','Se reduce a un cuarto'],'t ∝ V/Q.')]}}
+]);
