@@ -431,7 +431,7 @@ NU.forEach(u=>{
   u.ls.forEach(l=>{l.g=l.g||[]});
   u.ls.push({id:u.t+'9',n:'Ejercicio guiado',g:[],guided:G[0],idea:'Resolviste problemas completos paso a paso, como en una prueba.',teach:[{h:'Plan de ataque',b:u.t==='dib'?'1) Identifica qué pide el plano o el elemento. 2) Aplica la regla normalizada que corresponde. 3) Calcula o ubica lo necesario. 4) Revisa que otro pueda fabricarlo sin preguntarte.':u.t==='cmat'?'1) Identifica estructura o fase. 2) Elige la relación (geometría de la celda, regla de la palanca, difusión). 3) Calcula con unidades consistentes. 4) Interpreta qué significa para las propiedades.':'1) Diagrama de cuerpo libre y equilibrio. 2) Cargas internas máximas. 3) Esfuerzo con la fórmula que corresponde. 4) Compara con el admisible y ajusta la geometría.',d:u.t==='dib'?'diedros':u.t==='cmat'?'fec':'viga'},{h:'Cómo funciona este nivel',b:'Vas a resolver dos ejercicios con datos nuevos, paso a paso. El enunciado queda arriba y cada paso usa lo que calculaste antes.'}]});
   u.ls.push({id:u.t+'X',n:'Desafío del ramo',boss:true,g:[],teach:[],ids:u.ls.map(l=>l.id),idea:UIDEA[u.t]});
-  NUGX[u.t]=G.slice(1).concat(G.slice(0,1));
+  NUGX[u.t]=G.slice(1);
   UNITS.push(u);
 });
 UNITS.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t));

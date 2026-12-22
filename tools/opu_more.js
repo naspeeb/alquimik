@@ -1,0 +1,20 @@
+/* ==== Procesos de Separación: torres con NTU/HTU y líneas de reparto ==== */
+addLessons('opu',[
+ {id:'opu7',n:'Torres empacadas: NTU, HTU y líneas de reparto',idea:'Torres de enfriamiento, adsorbedores y absorbedores se dimensionan igual: altura = NTU × HTU. El NTU sale de integrar entre la línea de operación y la de equilibrio; el HTU, del caudal y del coeficiente de transferencia.',teach:[
+  {h:'La idea común',b:'En una torre empacada el contacto es continuo. La "fuerza impulsora" es la distancia entre la línea de operación (lo que hay en la torre) y la de equilibrio (lo que habría en la interfase). Mientras más cerca estén, más torre se necesita.',f:'Z = NTU · HTU'},
+  {h:'Línea de operación',b:'Sale de un balance entre el fondo y cualquier sección. En una torre de enfriamiento: G·(h₂ − h₁) = L·cp·(T₂ − T₁), recta en el diagrama entalpía-temperatura. En adsorción: F·(Y_ent − Y_sal) = S·(X_sal − X_ent).',f:'pendiente = L·cp/G  (o F/S)'},
+  {h:'Flujo mínimo del agente',b:'Si el aire o el adsorbente fueran mínimos, la línea de operación tocaría el equilibrio en la salida (fuerza impulsora cero, torre infinita). Se calcula esa razón mínima y se usa una mayor, por ejemplo 1,33 veces la mínima.',tr:'Usar la razón mínima para diseñar: daría una torre de altura infinita.'},
+  {h:'Líneas de reparto',b:'Desde cada punto de la línea de operación se traza una recta con pendiente −h_L/k′ (torre de enfriamiento) hasta cortar el equilibrio: ese corte da las condiciones en la interfase (T_i, h_i). Con 5 líneas repartidas uniformemente se arma una tabla para integrar.',f:'pendiente de reparto = −h_L·a / k′·a'},
+  {h:'Integrar el NTU',b:'Para la torre de enfriamiento: NTU = ∫ cp dT/(h_i − h). Con datos tabulados se usa el trapecio: (Δ/2)·[f₁ + 2(f₂ + … + f_{n−1}) + f_n], con f = 1/(h_i − h). Los valores grandes de f están donde operación y equilibrio se acercan.',f:'NTU ≈ (Δ/2)[f₁ + 2Σf + f_n]'},
+  {h:'Altura de una unidad (HTU)',b:'HTU = L/(k′·a·S) para la torre de enfriamiento, con L el flujo de agua, k′a el coeficiente por volumen y S el área transversal. En adsorción, HTU = F/(K·a·S·ρ). Un relleno con más área específica (a) baja el HTU.',f:'HTU = L / (k′ a S)'},
+  {h:'Cómo predecir: altura de torre',b:'Más agente (aire o adsorbente) separa la línea de operación del equilibrio: baja el NTU y la torre. Exigir una salida más limpia acerca las líneas en un extremo y el NTU crece mucho. Duplicar el diámetro cuadruplica S y divide el HTU por cuatro.',wi:1}]}
+],[
+ ['opu7','La altura de una torre empacada se calcula como:','NTU × HTU',['NTU + HTU','NTU / HTU','Número de etapas × diámetro'],'NTU mide dificultad, HTU el tamaño de cada unidad.'],
+ ['opu7','Si la línea de operación toca la de equilibrio, la torre necesaria es:','Infinitamente alta',['Muy baja','De una etapa','Igual a la mínima práctica'],'La fuerza impulsora se anula.'],
+ ['opu7','Las líneas de reparto en una torre de enfriamiento tienen pendiente:','−h_L/k′',['+k′/h_L','Cero','Infinita'],'Relacionan las resistencias del líquido y del gas.'],
+ ['opu7','En la integración del NTU, los valores de 1/(h_i − h) son mayores donde:','Las líneas de operación y equilibrio están más cerca',['Están más lejos','La temperatura es mayor siempre','El aire es más seco siempre'],'Ahí cuesta más transferir.'],
+ ['opu7','Usar más aire en una torre de enfriamiento:','Baja el NTU y la altura',['Sube el NTU','No cambia nada','Hace imposible la operación'],'Aleja la línea de operación del equilibrio.'],
+ ['opu7','HTU = L/(k′aS). Si duplicas el diámetro de la torre, el HTU:','Se divide por 4',['Se divide por 2','Se duplica','No cambia'],'S crece con D².'],
+ ['opu7','Un adsorbedor con flujo de carbón 33 % sobre el mínimo:','Tiene una salida de carbón menos cargada que en equilibrio',['Sale saturado en equilibrio','No adsorbe','Necesita altura infinita'],'X_sal es menor que el de equilibrio.'],
+ ['opu7','¿Qué pasaría con el NTU si exiges que el agua salga 5 °F más fría con el mismo aire?','Aumenta bastante',['Disminuye','No cambia','Se vuelve cero'],'El extremo frío se acerca al equilibrio.','W']
+],'opn');

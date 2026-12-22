@@ -58,3 +58,18 @@ GX.amb=(GX.amb||[]).concat([()=>{const Q=pick([0.01,0.02,0.05,0.1]),C0=rnd(500,2
    SN('¿Volumen del biofiltro?',V,[Q*(C0-C)/(k*C0),V*2,Q*C0/(k*C)],'m³',2,'V = Q(C₀ − C)/(kC).'),
    SN('¿Tiempo de retención?',t,[t/60,t*2,V*Q],'s',1,'TRH = V/Q.'),
    SN('¿Eficiencia de remoción?',e,[C/C0*100,100-e/2,e/10],'%',1,'η = (1 − C/C₀)·100.')]}}]);
+GX.opu=(GX.opu||[]).concat([
+ ()=>{const F=rnd(800,2400,50),Y=rnd(20,40,2),rec=pick([0.85,0.9,0.95]),X0=pick([0,1,2,3]),Xe=rnd(50,80,2),fac=pick([1.2,1.25,1.33,1.5]);const Ys=Y*(1-rec),rmin=(Y-Ys)/(Xe-X0),r=rmin*fac,Xs=(Y-Ys)/r+X0,S=r*F/1000*60;
+  return {st:`Una torre de adsorción en contracorriente recibe ${F} L/min (≈ kg/min) de agua con ${Y} mg/kg de colorante. Se quiere remover el ${nf(rec*100,0)} %. El carbón entra con ${X0} mg/g y, en equilibrio con la alimentación, quedaría con ${Xe} mg/g. Se usa un flujo de carbón ${nf((fac-1)*100,0)} % mayor que el mínimo.`,steps:[
+   SN('¿Concentración de salida del agua?',Ys,[Y*rec,Y-Ys/2,Y/rec],'mg/kg',2,'Queda la fracción no removida: Y·(1 − recuperación).'),
+   SN('¿Razón mínima carbón/agua (g/kg)?',rmin,[(Y-Ys)/Xe,rmin*fac,Y/(Xe-X0)],'g/kg',4,'(S/F)mín = (Y_ent − Y_sal)/(X_eq − X_ent).'),
+   SN('¿Razón de operación?',r,[rmin,rmin/fac,r*2],'g/kg',4,`Multiplica la mínima por ${fac}.`),
+   SN('¿Carga del carbón a la salida?',Xs,[Xe,Xs*fac,(Y-Ys)/r],'mg/g',1,'X_sal = (Y_ent − Y_sal)/(S/F) + X_ent.'),
+   SN('¿Flujo de carbón?',S,[S/60,S*fac,rmin*F/1000*60],'kg/h',1,'S = (S/F)·F, en g/min → kg/h.')]}},
+ ()=>{const L=rnd(2000,6000,500),D=pick([4,5,6]),ka=pick([0.2,0.25,0.3]),a=pick([150,200,250,300]),dT=10,f=[pick([0.18,0.2,0.22]),pick([0.09,0.1,0.12]),pick([0.05,0.06]),pick([0.03,0.035,0.04]),pick([0.02,0.025])];const NTU=dT/2*(f[0]+2*(f[1]+f[2]+f[3])+f[4]),S=Math.PI*D*D/4,HTU=L/(ka*a*S),Z=NTU*HTU;
+  return {st:`Una torre de enfriamiento trata ${L} lb/min de agua (cp = 1 BTU/lb·°F) que baja 40 °F. Con 5 líneas de reparto cada 10 °F se obtuvo 1/(h_i − h) = ${f.map(x=>nf(x,3)).join('; ')} lb/BTU. El relleno aporta ${a} pie²/pie³, k′ = ${ka} lb/pie²·min y la torre mide ${D} pie de diámetro.`,steps:[
+   SN('¿NTU por trapecio?',NTU,[NTU/2,dT*(f[0]+f[1]+f[2]+f[3]+f[4]),NTU*2],'',3,'NTU = (ΔT/2)·[f₁ + 2(f₂ + f₃ + f₄) + f₅], con cp = 1.'),
+   SN('¿Área transversal?',S,[Math.PI*D,S*2,D*D],'pie²',2,'S = πD²/4.'),
+   SN('¿HTU?',HTU,[L/(ka*S),HTU*a/100,L/(a*S)],'pie',3,'HTU = L/(k′·a·S).'),
+   SN('¿Altura de relleno?',Z,[NTU+HTU,Z/2,Z*2],'pie',2,'Z = NTU × HTU.')]}}
+]);
