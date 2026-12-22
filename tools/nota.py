@@ -1,5 +1,6 @@
 # Reemplazos exactos de notación para alinear con el material de cada ramo
 NOTA=[
+("return i===0||passed(u.ls[i-1].id)}","return i===0||passed(L.id)||passed(u.ls[i-1].id)}"),
 # --- Termodinámica de Procesos: Q + W_E = ΔH + ΔEC + ΔEP; T_H/T_L; Q_H/Q_L; h_f y w_E
 ("f:'ΔH + ΔEC + ΔEP = Q + W_s'","f:'Q + W_E = ΔH + ΔEC + ΔEP'"),
 ("f:'W_s = ṁ·(h₂ − h₁)'","f:'W_E = ṁ·(h₂ − h₁)'"),

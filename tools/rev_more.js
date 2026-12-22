@@ -88,3 +88,14 @@ RV.Q('amb','rvamb',[
  ['amb2','En lodos activados, el sustrato de salida S depende de:','La edad del lodo (y las constantes cinéticas), no de S₀',['Solo de S₀','Solo de V','Del IVL'],'S = K_S(1 + k_dθ_c)/(θ_c(μ_m − k_d) − 1).'],
  ['amb2','Un IVL de 180 mL/g indica un lodo:','De mala sedimentabilidad',['Excelente','Bueno','Razonable'],'Sobre 150 es malo.'],
  ['amb2','El esponjamiento (bulking) se debe a:','Exceso de bacterias filamentosas',['Falta de nutrientes siempre','Exceso de oxígeno','pH ácido'],'El lodo no compacta.']]);
+
+/* ---------- Procesos de Separación: orden del curso (mecánicas, térmicas, por agente externo) ---------- */
+(function(){const u=UNITS.find(x=>x.t==='opu');if(!u)return;
+ const ord=['opu0','opu1','opu2','opu5','opu6','opu3','opu4','opu7'];
+ const rest=u.ls.filter(l=>!ord.includes(l.id));
+ const main=ord.map(id=>u.ls.find(l=>l.id===id)).filter(Boolean);
+ const tail=rest.filter(l=>l.guided||l.boss),other=rest.filter(l=>!l.guided&&!l.boss);
+ u.ls=[...main,...other,...tail];
+ const b=u.ls.find(l=>l.boss);if(b&&b.ids)b.ids=u.ls.filter(l=>!l.boss).map(l=>l.id);
+ if(typeof ENF!=='undefined'&&ENF.opu)ENF.opu.comun=['Separaciones mecánicas: caracterización de sólidos, cámara de sedimentación, ciclones (Lapple), filtros de mangas, espesadores (Talmadge y Fitch) y filtros de prensa','Separaciones térmicas: evaporación simple y múltiple efecto, secado, procesos aire-agua y torres de enfriamiento (Merkel)','Separaciones por agente externo: extracción líquido-líquido, lixiviación y lavado, adsorción e intercambio iónico','Torres empacadas: NTU, HTU y líneas de reparto'];
+})();
