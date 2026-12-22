@@ -88,3 +88,9 @@ GX.tg=(GX.tg||[]).concat([
    SN('¿Tiempo para llegar al límite seguro?',t,[tau*(y0/yl)/1000,t/2,tau],'min',1,'t = (V/Q)·ln(y₀/y_lím).'),
    SQ('Si se duplicara el caudal del ventilador, ese tiempo:',['Se reduce a la mitad','Se duplica','No cambia','Se reduce a un cuarto'],'t ∝ V/Q.')]}}
 ]);
+GX.reac=(GX.reac||[]).concat([()=>{const ctl=pick(['ceniza','reacción']),tau=rnd(20,90,5),X=pick([0.5,0.6,0.7,0.8,0.9]);const f=ctl==='ceniza'?1-3*Math.pow(1-X,2/3)+2*(1-X):1-Math.pow(1-X,1/3),t=f*tau,k=pick([2,3]),tau2=ctl==='ceniza'?tau/(k*k):tau/k;
+  return {st:`Partículas esféricas de un mineral reaccionan con un gas según el modelo de núcleo sin reaccionar. Experimentos mostraron que ${ctl==='ceniza'?'el tiempo de conversión completa crece con el cuadrado del tamaño y casi no depende de la temperatura':'el tiempo de conversión completa es proporcional al tamaño y muy sensible a la temperatura'}. Con el tamaño actual, la conversión completa toma ${tau} min.`,steps:[
+   SQ('¿Qué etapa controla?',ctl==='ceniza'?['La difusión en la capa de ceniza','La reacción química','La película de gas','Ninguna']:['La reacción química en el núcleo','La difusión en la ceniza','La película de gas','Ninguna'],'Tamaño y temperatura son las pistas.'),
+   SN(`¿Qué fracción t/τ corresponde a X = ${nf(X,1)}?`,f,[X,1-Math.pow(1-X,1/3)===f?1-3*Math.pow(1-X,2/3)+2*(1-X):1-Math.pow(1-X,1/3),X*X],'',3,ctl==='ceniza'?'t/τ = 1 − 3(1 − X)^(2/3) + 2(1 − X).':'t/τ = 1 − (1 − X)^(1/3).'),
+   SN(`¿Tiempo para llegar a X = ${nf(X,1)}?`,t,[X*tau,t*2,tau-t],'min',1,'t = (t/τ)·τ.'),
+   SN(`Si se muelen las partículas a 1/${k} del tamaño, ¿nuevo tiempo de conversión completa?`,tau2,[tau/k===tau2?tau/(k*k):tau/k,tau,tau*k],'min',1,ctl==='ceniza'?'τ ∝ R².':'τ ∝ R.')]}}]);
