@@ -333,3 +333,69 @@ P+=[("  const startVidas=t=>{const tp=",
   """  const rkStats=()=>{const passedN=LESSONS.filter(L=>(prog[L.id]?.best||0)>=4).length;const dom=UNITS.filter(u=>u.ls.some(l=>l.boss)&&u.ls.filter(l=>l.boss).every(l=>(prog[l.id]?.best||0)>=4)).length;return [xp,lvlOf(xp),passedN,dom]};
   useEffect(()=>{if(!RK_ON||!rk.on||!name)return;const id=setTimeout(()=>rkSubmit(rk,name,...rkStats()),4000);return ()=>clearTimeout(id)},[xp,rk.on,name]);
   const startVidas=t=>{const tp=""")]
+
+# Duelo en vivo
+P+=[
+ ("  const [rk,setRkS]=useState(rkLoad);",
+  "  const duelRef=useRef(null);const [rk,setRkS]=useState(rkLoad);"),
+ ("setReto(v=>({ids:qs.map(q=>q.id),qs,i:0,ok:0,t0:Date.now(),from:from||null,done:false,tp:tp||(v&&v.tp)||[]}));",
+  "setReto(v=>({ids:qs.map(q=>q.id),qs,i:0,ok:0,t0:Date.now(),from:from||null,done:false,tp:tp||(v&&v.tp)||[],live:v&&v.live?{...v.live,rival:v.live.rival?{n:v.live.rival.n,i:0,ok:0}:null}:null}));"),
+ ("  const startVidas=t=>{const tp=",
+  """  const askName=()=>{let n=name;if(!n){n=(prompt('¿Con qué nombre te ve tu rival? (máx. 20 letras)')||'').trim().slice(0,20);if(n)setName(n)}return n};
+  const duelMsg=(ev,p)=>{if(ev==='hola'){setReto(v=>v&&v.live?{...v,live:{...v.live,rival:{n:String(p.n||'Rival').slice(0,20)}}}:v);const c=duelRef.current;c&&c.send('sala',{n:c.me})}
+    else if(ev==='sala')setReto(v=>v&&v.live&&!(v.live.rival)?{...v,live:{...v.live,rival:{n:String(p.n||'Rival').slice(0,20)}}}:v);
+    else if(ev==='start'&&Array.isArray(p.ids))setReto(v=>v&&v.lobby?{...v,ids:p.ids,tp:p.tp||[],go:Date.now()+3000}:v);
+    else if(ev==='prog')setReto(v=>v&&v.live&&v.live.rival?{...v,live:{...v.live,rival:{...v.live.rival,i:p.i|0,ok:p.ok|0}}}:v);
+    else if(ev==='fin')setReto(v=>v&&v.live&&v.live.rival?{...v,live:{...v.live,rival:{...v.live.rival,done:true,s:p.s|0,t:p.t|0}}}:v);
+    else if(ev==='chau')setReto(v=>v&&v.live&&v.live.rival&&!v.live.rival.done?{...v,live:{...v.live,rival:{...v.live.rival,left:true}}}:v)};
+  const duelOpen=(room,role,me)=>{duelRef.current&&duelRef.current.close();const c=duelConnect(room,duelMsg,st=>setReto(v=>v&&v.live?{...v,live:{...v.live,st}}:v));c.me=me;duelRef.current=c;if(role==='guest')c.send('hola',{n:me})};
+  const duelClose=()=>{const c=duelRef.current;if(c){c.send('chau',{});setTimeout(()=>c.close(),300);duelRef.current=null}};
+  const createDuel=sel=>{const n=askName();if(!n)return;const room=duelCode();setMode('reto');setReto({lobby:true,ids:retoPick(sel).map(q=>q.id),tp:sel,live:{room,role:'host',me:n,rival:null,st:'conectando'}});setView('play');duelOpen(room,'host',n)};
+  const joinDuel=code=>{code=(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(code)){setToast('El código del duelo tiene 5 letras o números');return}const n=askName();if(!n)return;setMode('reto');setReto({lobby:true,ids:[],tp:[],live:{room:code,role:'guest',me:n,rival:null,st:'conectando'}});setView('play');duelOpen(code,'guest',n)};
+  useEffect(()=>{if(!reto||!reto.lobby||!reto.go)return;const id=setTimeout(()=>startReto(reto.ids,null,reto.tp),Math.max(0,reto.go-Date.now()));return ()=>clearTimeout(id)},[reto&&reto.go]);
+  useEffect(()=>{if(!RK_ON)return;const c=duelRead();if(!c)return;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>joinDuel(c),300)},[]);
+  useEffect(()=>()=>{duelRef.current&&duelRef.current.close()},[]);
+  const startVidas=t=>{const tp="""),
+ ("    if(view==='play'&&mode==='reto')setReto(v=>v&&{...v,ok:v.ok+(ok?1:0)});\n",
+  "    if(view==='play'&&mode==='reto'){setReto(v=>v&&{...v,ok:v.ok+(ok?1:0)});if(reto&&reto.live&&duelRef.current)duelRef.current.send('prog',{i:reto.i+1,ok:reto.ok+(ok?1:0)})}\n"),
+ ("if(i>=reto.qs.length){setReto(v=>({...v,done:true,secs:Math.round((Date.now()-v.t0)/1000)}));",
+  "if(i>=reto.qs.length){const secs=Math.round((Date.now()-reto.t0)/1000);if(reto.live&&duelRef.current)duelRef.current.send('fin',{s:reto.ok,t:secs});setReto(v=>({...v,done:true,secs}));"),
+ ("    if(mode==='reto'&&reto&&(reto.intro||reto.done)){const f=reto.from;\n",
+  """    if(mode==='reto'&&reto&&reto.lobby){const L=reto.live,riv=L.rival,host=L.role==='host',cd=reto.go?Math.max(0,Math.ceil((reto.go-now)/1000)):null;
+      const shareD=async()=>{const url=duelLink(L.room),txt=`¡Duelo en vivo en Alquimik! Entra con el código ${L.room}:`;try{if(navigator.share){await navigator.share({title:'Duelo Alquimik',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt+' '+url);setToast('Link copiado')}catch(e){setToast(url)}};
+      return (<>{Top}<div className="wrap"><div className="res pop">
+        <div className="nhk"><Kimi stage={stage} mood={riv?'party':'wow'} fill={prc/100} size={100}/></div>
+        <h2>{cd!=null?(cd>0?cd:'¡Ya!'):host?'Duelo en vivo':'Entrando al duelo'}</h2>
+        {host&&<div className="duelcode">{L.room}</div>}
+        <p>{L.st==='error'?'No pude conectar. Revisa tu conexión e intenta de nuevo.':L.st!=='ok'?'Conectando…':riv?(host?`${riv.n} está listo.`:`${riv.n} va a empezar el duelo.`):host?'Comparte el código y espera a tu rival.':'Esperando al anfitrión…'}</p>
+        <p className="note">10 preguntas iguales para los dos. Gana quien acierta más; si empatan, el más rápido. No gasta vidas.</p>
+        <div className="stack12">
+          {host&&!riv&&<button className="btn blue" onClick={shareD}>Compartir código</button>}
+          {host&&riv&&cd==null&&<button className="btn" onClick={()=>{duelRef.current&&duelRef.current.send('start',{ids:reto.ids,tp:reto.tp});setReto(v=>({...v,go:Date.now()+3000}))}}>¡Empezar!</button>}
+          <button className="btn ghost" onClick={()=>{duelClose();setReto(null);home('games')}}>Salir</button>
+        </div></div></div>{Toast()}</>);}
+    if(mode==='reto'&&reto&&(reto.intro||reto.done)){const LV=reto.live,RV=LV&&LV.rival;const f=LV?(RV&&RV.done?{n:RV.n,s:RV.s,t:RV.t,tot:reto.qs.length}:null):reto.from;const waiting=LV&&RV&&!RV.done;
+"""),
+ ("        <h2>{f?(tie?'¡Empate!':win?`¡Le ganaste a ${f.n}!`:`${f.n} ganó esta vez`):'¡Desafío listo!'}</h2>",
+  "        <h2>{waiting?(RV.left?`${RV.n} salió del duelo`:`Esperando a ${RV.n}…`):f?(tie?'¡Empate!':win?`¡Le ganaste a ${f.n}!`:`${f.n} ganó esta vez`):'¡Desafío listo!'}</h2>\n        {waiting&&!RV.left&&<p className=\"note\">Va en la pregunta {Math.min(RV.i+1,reto.qs.length)} de {reto.qs.length} con {RV.ok} correctas.</p>}"),
+ ("<div className=\"stack12\"><button className=\"btn\" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button><button className=\"btn ghost\" onClick={()=>{setReto(null);home('games')}}>Salir</button></div>",
+  "<div className=\"stack12\">{LV?<button className=\"btn\" onClick={()=>{duelClose();createDuel(reto.tp||[])}}>Otro duelo</button>:<button className=\"btn\" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button>}<button className=\"btn ghost\" onClick={()=>{duelClose();setReto(null);home('games')}}>Salir</button></div>"),
+ ("        {mode==='quiz'&&<div className={'timer'+(ans?' stop':'')} key={cur.t0}><i/></div>}",
+  "        {mode==='reto'&&reto.live&&reto.live.rival&&<div className=\"livebar\"><span><b>{reto.live.rival.n}</b> {reto.live.rival.done?'terminó':`pregunta ${Math.min(reto.live.rival.i+1,reto.qs.length)}/${reto.qs.length}`}</span><span className=\"lvok\">{reto.live.rival.ok} ✓</span><i style={{width:((reto.live.rival.done?reto.qs.length:reto.live.rival.i)/reto.qs.length*100)+'%'}}/></div>}\n        {mode==='quiz'&&<div className={'timer'+(ans?' stop':'')} key={cur.t0}><i/></div>}"),
+ ("onClick={()=>{if(mode==='reto'){setReto(null);home('games');return}",
+  "onClick={()=>{if(mode==='reto'){duelClose();setReto(null);home('games');return}"),
+ ("        <div className=\"stack12\" style={{marginTop:18}}><button className=\"btn\" onClick={()=>startReto(retoPick(sel).map(q=>q.id),null,sel)}>Empezar el desafío</button></div>",
+  "        <div className=\"stack12\" style={{marginTop:18}}><button className=\"btn\" onClick={()=>startReto(retoPick(sel).map(q=>q.id),null,sel)}>Desafío por link</button>{RK_ON&&<button className=\"btn blue\" onClick={()=>createDuel(sel)}>Duelo en vivo</button>}</div>"),
+ ("      <button className=\"mode\" onClick={()=>{setMode('reto');",
+  "      {RK_ON&&<button className=\"mode\" onClick={()=>{const c=prompt('Código del duelo (5 letras o números)');if(c)joinDuel(c)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #4f8cff 20%, transparent)',color:'#4f8cff'}}>{ICON.cup}</span><span><b>Unirme a un duelo en vivo</b><span>Ingresa el código que te mandó tu amigo y respondan al mismo tiempo.</span></span></button>}\n      <button className=\"mode\" onClick={()=>{setMode('reto');"),
+ ("<span>Elige toda la carrera, un semestre o los ramos que quieras. Respondes 10 preguntas y mandas el link: tus amigos responden las mismas y comparan puntaje y tiempo.</span>",
+  "<span>Elige toda la carrera, un semestre o los ramos que quieras. Juega por link (cada uno a su tiempo) o en vivo, al mismo tiempo.</span>"),
+]
+P+=[
+ ("        {host&&<div className=\"duelcode\">{L.room}</div>}",
+  "        {host&&!riv&&<><p className=\"note\" style={{marginBottom:0}}>Código de la sala</p><div className=\"duelcode\">{L.room}</div><div className=\"qrbox\"><QR text={duelLink(L.room)} size={180}/><small>Escanéalo con la cámara</small></div></>}"),
+ ("          {host&&!riv&&<button className=\"btn blue\" onClick={shareD}>Compartir código</button>}",
+  "          {host&&!riv&&<><button className=\"btn blue\" onClick={shareD}>Compartir link</button><button className=\"btn ghost\" onClick={async()=>{try{await navigator.clipboard.writeText(L.room);setToast('Código copiado')}catch(e){setToast(L.room)}}}>Copiar código</button></>}"),
+]
+P+=[("        <p className=\"note\">Preguntas de {scope}. {f?'Gana quien acierta más;",
+  "        <p className=\"note\">Preguntas de {scope}. {LV?'Duelo en vivo: gana quien acierta más y, si empatan, el más rápido.':f?'Gana quien acierta más;")]
