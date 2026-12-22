@@ -260,14 +260,14 @@ P+=[
         <h2>{f?(tie?'¡Empate!':win?`¡Le ganaste a ${f.n}!`:`${f.n} ganó esta vez`):'¡Desafío listo!'}</h2>
         <div className="big3"><div><b style={{color:'var(--ok)'}}>{me}/{tot}</b><span>Tú</span></div><div><b>{fmtS(reto.secs)}</b><span>Tu tiempo</span></div>{f?<div><b style={{color:'#ff9a3c'}}>{f.s}/{f.tot}</b><span>{f.n} · {fmtS(f.t)}</span></div>:<div><b>{nota1(notaCL(me/tot))}</b><span>Nota</span></div>}</div>
         <p className="note">{f?'Gana quien acierta más; si empatan, el más rápido. Mándale tu resultado para que intente la revancha.':'Comparte el link: tus amigos responden las mismas preguntas y ven tu puntaje.'}</p>
-        <div className="stack12"><button className="btn" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button><button className="btn ghost" onClick={()=>{setReto(null);home('games')}}>Salir</button></div></div></div>{Toast()}</>);}
+        <div className="stack12"><button className="btn" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button><button className="btn ghost" onClick={()=>{setReto(null);home('vs')}}>Salir</button></div></div></div>{Toast()}</>);}
     if(mode==='vidas'&&vq&&vq.done){"""),
  ("mode==='vidas'?`Quiz de vidas · ${vq.i}/${VQN}`:GAMES[mode].n;",
   "mode==='vidas'?`Quiz de vidas · ${vq.i}/${VQN}`:mode==='reto'?`Desafío · ${reto.i+1}/${reto.qs.length}`:GAMES[mode].n;"),
  ("<small>{mode==='vidas'?`${vq.ok} ✓`:",
   "<small>{mode==='reto'?`${reto.ok} ✓`:mode==='vidas'?`${vq.ok} ✓`:"),
  ("onClick={()=>{if(mode==='vidas'){setVq(null);home('path');setToast('Quiz de vidas cancelado');return}",
-  "onClick={()=>{if(mode==='reto'){setReto(null);home('games');return}if(mode==='vidas'){setVq(null);home('path');setToast('Quiz de vidas cancelado');return}"),
+  "onClick={()=>{if(mode==='reto'){setReto(null);home('vs');return}if(mode==='vidas'){setVq(null);home('path');setToast('Quiz de vidas cancelado');return}"),
  ("Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n",
   "Tienes {hNow(hearts).n} de {HMAX}.</span></span></button>}\n      <button className=\"mode\" onClick={()=>startReto(retoPick(topics).map(q=>q.id),null)}><span className=\"ic\" style={{background:'color-mix(in srgb, #ff9a3c 20%, transparent)',color:'#ff9a3c'}}>{ICON.cup}</span><span><b>Desafío a un amigo</b><span>Respondes 10 preguntas de los ramos elegidos abajo y mandas el link: tus amigos responden las mismas y comparan puntaje y tiempo.</span></span></button>\n"),
 ]
@@ -280,7 +280,7 @@ P+=[
   """    if(mode==='reto'&&reto&&reto.setup){const sel=reto.sel,sems=[...new Set(ORDER.map(t=>SEM[t]))].sort((a,b)=>a-b);
       const tog=ts=>setReto(v=>{const all=ts.every(t=>v.sel.includes(t));return {...v,sel:all?v.sel.filter(t=>!ts.includes(t)):[...new Set([...v.sel,...ts])]}});
       return (<>{Top}<div className="wrap">
-        <div className="ptop"><button className="back" aria-label="Volver" onClick={()=>{setReto(null);home('games')}}>‹</button><h3>Desafío a un amigo</h3><small>{sel.length?sel.length+' ramos':'Toda la carrera'}</small></div>
+        <div className="ptop"><button className="back" aria-label="Volver" onClick={()=>{setReto(null);home('vs')}}>‹</button><h3>Desafío a un amigo</h3><small>{sel.length?sel.length+' ramos':'Toda la carrera'}</small></div>
         <p className="hint">¿De qué quieres el desafío? Sin selección, las preguntas son de toda la carrera.</p>
         <div className="chips"><button className={'chip'+(sel.length?'':' on')} onClick={()=>setReto(v=>({...v,sel:[]}))}>Toda la carrera</button></div>
         <h2 className="sec">Por semestre</h2>
@@ -315,7 +315,7 @@ P+=[
   if(view==='rank'){const join=async()=>{let n=name;if(!n){n=(prompt('¿Con qué nombre apareces en el ranking? (máx. 20 letras)')||'').trim().slice(0,20);if(!n)return;setName(n)}const o={...rk,on:true};setRk(o);await rkSubmit(o,n,...rkStats());loadBoard(rkTab)};
     const addFr=()=>{const c=frIn.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){setToast('El código tiene 6 letras o números');return}if(c===rk.code){setToast('Ese es tu propio código');return}const nf2=friends.includes(c)?friends:[...friends,c];setFriends(nf2);setFrIn('');setToast('Amigo agregado');if(rkTab==='amigos')loadBoard('amigos',nf2)};
     return (<>{Top}<div className="wrap">
-      <div className="ptop"><button className="back" aria-label="Volver" onClick={()=>home('games')}>‹</button><h3>Ranking</h3><small>{rk.on?'Tu código: '+rk.code:''}</small></div>
+      <div className="ptop"><button className="back" aria-label="Volver" onClick={()=>home('vs')}>‹</button><h3>Ranking</h3><small>{rk.on?'Tu código: '+rk.code:''}</small></div>
       {!rk.on?<div className="res pop"><div className="nhk"><Kimi stage={stage} mood="wow" fill={prc/100} size={100}/></div><h2>Compite con tu XP</h2><p>Apareces con tu nombre, tu XP, tu nivel y tus ramos dominados. No se comparte nada más.</p><div className="stack12"><button className="btn" onClick={join}>Unirme al ranking</button></div></div>:<>
         <div className="chips">{[['global','Global'],['semana','Esta semana'],['amigos','Amigos']].map(([k,n])=><button key={k} className={'chip'+(rkTab===k?' on':'')} onClick={()=>{setRkTab(k);loadBoard(k)}}>{n}</button>)}</div>
         {rkTab==='amigos'&&<div className="frbox"><p className="note">Comparte tu código <b>{rk.code}</b> y agrega el de tus amigos.</p><div className="row2"><input className="frin" value={frIn} onChange={e=>setFrIn(e.target.value)} placeholder="Código de 6" maxLength={8}/><button className="btn" onClick={addFr}>Agregar</button></div></div>}
@@ -372,18 +372,18 @@ P+=[
         <div className="stack12">
           {host&&!riv&&<button className="btn blue" onClick={shareD}>Compartir código</button>}
           {host&&riv&&cd==null&&<button className="btn" onClick={()=>{duelRef.current&&duelRef.current.send('start',{ids:reto.ids,tp:reto.tp});setReto(v=>({...v,go:Date.now()+3000}))}}>¡Empezar!</button>}
-          <button className="btn ghost" onClick={()=>{duelClose();setReto(null);home('games')}}>Salir</button>
+          <button className="btn ghost" onClick={()=>{duelClose();setReto(null);home('vs')}}>Salir</button>
         </div></div></div>{Toast()}</>);}
     if(mode==='reto'&&reto&&(reto.intro||reto.done)){const LV=reto.live,RV=LV&&LV.rival;const f=LV?(RV&&RV.done?{n:RV.n,s:RV.s,t:RV.t,tot:reto.qs.length}:null):reto.from;const waiting=LV&&RV&&!RV.done;
 """),
  ("        <h2>{f?(tie?'¡Empate!':win?`¡Le ganaste a ${f.n}!`:`${f.n} ganó esta vez`):'¡Desafío listo!'}</h2>",
   "        <h2>{waiting?(RV.left?`${RV.n} salió del duelo`:`Esperando a ${RV.n}…`):f?(tie?'¡Empate!':win?`¡Le ganaste a ${f.n}!`:`${f.n} ganó esta vez`):'¡Desafío listo!'}</h2>\n        {waiting&&!RV.left&&<p className=\"note\">Va en la pregunta {Math.min(RV.i+1,reto.qs.length)} de {reto.qs.length} con {RV.ok} correctas.</p>}"),
- ("<div className=\"stack12\"><button className=\"btn\" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button><button className=\"btn ghost\" onClick={()=>{setReto(null);home('games')}}>Salir</button></div>",
-  "<div className=\"stack12\">{LV?<button className=\"btn\" onClick={()=>{duelClose();createDuel(reto.tp||[])}}>Otro duelo</button>:<button className=\"btn\" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button>}<button className=\"btn ghost\" onClick={()=>{duelClose();setReto(null);home('games')}}>Salir</button></div>"),
+ ("<div className=\"stack12\"><button className=\"btn\" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button><button className=\"btn ghost\" onClick={()=>{setReto(null);home('vs')}}>Salir</button></div>",
+  "<div className=\"stack12\">{LV?<button className=\"btn\" onClick={()=>{duelClose();createDuel(reto.tp||[])}}>Otro duelo</button>:<button className=\"btn\" onClick={share}>{f?'Mandar mi resultado':'Desafiar a un amigo'}</button>}<button className=\"btn ghost\" onClick={()=>{duelClose();setReto(null);home('vs')}}>Salir</button></div>"),
  ("        {mode==='quiz'&&<div className={'timer'+(ans?' stop':'')} key={cur.t0}><i/></div>}",
   "        {mode==='reto'&&reto.live&&reto.live.rival&&<div className=\"livebar\"><span><b>{reto.live.rival.n}</b> {reto.live.rival.done?'terminó':`pregunta ${Math.min(reto.live.rival.i+1,reto.qs.length)}/${reto.qs.length}`}</span><span className=\"lvok\">{reto.live.rival.ok} ✓</span><i style={{width:((reto.live.rival.done?reto.qs.length:reto.live.rival.i)/reto.qs.length*100)+'%'}}/></div>}\n        {mode==='quiz'&&<div className={'timer'+(ans?' stop':'')} key={cur.t0}><i/></div>}"),
- ("onClick={()=>{if(mode==='reto'){setReto(null);home('games');return}",
-  "onClick={()=>{if(mode==='reto'){duelClose();setReto(null);home('games');return}"),
+ ("onClick={()=>{if(mode==='reto'){setReto(null);home('vs');return}",
+  "onClick={()=>{if(mode==='reto'){duelClose();setReto(null);home('vs');return}"),
  ("        <div className=\"stack12\" style={{marginTop:18}}><button className=\"btn\" onClick={()=>startReto(retoPick(sel).map(q=>q.id),null,sel)}>Empezar el desafío</button></div>",
   "        <div className=\"stack12\" style={{marginTop:18}}><button className=\"btn\" onClick={()=>startReto(retoPick(sel).map(q=>q.id),null,sel)}>Desafío por link</button>{RK_ON&&<button className=\"btn blue\" onClick={()=>createDuel(sel)}>Duelo en vivo</button>}</div>"),
  ("      <button className=\"mode\" onClick={()=>{setMode('reto');",
@@ -399,3 +399,15 @@ P+=[
 ]
 P+=[("        <p className=\"note\">Preguntas de {scope}. {f?'Gana quien acierta más;",
   "        <p className=\"note\">Preguntas de {scope}. {LV?'Duelo en vivo: gana quien acierta más y, si empatan, el más rápido.':f?'Gana quien acierta más;")]
+
+# Pestaña Versus
+P+=[
+ ("      {RK_ON&&<button className=\"mode\" onClick={()=>{setView('rank');setBoard(null)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #ffc93c 20%, transparent)',color:'#ffc93c'}}>{ICON.cup}</span><span><b>Ranking</b><span>Global, de la semana y entre amigos con un c\u00f3digo.</span></span></button>}\n      {RK_ON&&<button className=\"mode\" onClick={()=>{const c=prompt('C\u00f3digo del duelo (5 letras o n\u00fameros)');if(c)joinDuel(c)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #4f8cff 20%, transparent)',color:'#4f8cff'}}>{ICON.cup}</span><span><b>Unirme a un duelo en vivo</b><span>Ingresa el c\u00f3digo que te mand\u00f3 tu amigo y respondan al mismo tiempo.</span></span></button>}\n      <button className=\"mode\" onClick={()=>{setMode('reto');setReto({setup:true,sel:[]});setView('play')}}><span className=\"ic\" style={{background:'color-mix(in srgb, #ff9a3c 20%, transparent)',color:'#ff9a3c'}}>{ICON.cup}</span><span><b>Desaf\u00edo a un amigo</b><span>Elige toda la carrera, un semestre o los ramos que quieras. Juega por link (cada uno a su tiempo) o en vivo, al mismo tiempo.</span></span></button>\n", ""),
+ ("{[['path','Camino'],['notes','Apuntes'],['games','Juegos'],['fallos','Fallos']].map(([k,n])=>(",
+  "{[['path','Camino'],['notes','Apuntes'],['games','Juegos'],['vs','Versus'],['fallos','Fallos']].map(([k,n])=>("),
+ ("{ICON[k==='fallos'?'err':k==='notes'?'book':k]}", "{k==='vs'?VSI:ICON[k==='fallos'?'err':k==='notes'?'book':k]}"),
+ ("  } else if(tab==='games'){\n",
+  "  } else if(tab==='vs'){\n    body=(<>\n      <div className=\"ptop\"><h3 style={{fontSize:26}}>Versus</h3><small>{name||''}</small></div>\n      <p style={{color:'var(--mu)',marginBottom:16}}>Compite con tus amigos o con toda la carrera. No gasta vidas.</p>\n"+"      {RK_ON&&<button className=\"mode\" onClick={()=>{setView('rank');setBoard(null)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #ffc93c 20%, transparent)',color:'#ffc93c'}}>{ICON.cup}</span><span><b>Ranking</b><span>Global, de la semana y entre amigos con un c\u00f3digo.</span></span></button>}\n      {RK_ON&&<button className=\"mode\" onClick={()=>{const c=prompt('C\u00f3digo del duelo (5 letras o n\u00fameros)');if(c)joinDuel(c)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #4f8cff 20%, transparent)',color:'#4f8cff'}}>{ICON.cup}</span><span><b>Unirme a un duelo en vivo</b><span>Ingresa el c\u00f3digo que te mand\u00f3 tu amigo y respondan al mismo tiempo.</span></span></button>}\n      <button className=\"mode\" onClick={()=>{setMode('reto');setReto({setup:true,sel:[]});setView('play')}}><span className=\"ic\" style={{background:'color-mix(in srgb, #ff9a3c 20%, transparent)',color:'#ff9a3c'}}>{ICON.cup}</span><span><b>Desaf\u00edo a un amigo</b><span>Elige toda la carrera, un semestre o los ramos que quieras. Juega por link (cada uno a su tiempo) o en vivo, al mismo tiempo.</span></span></button>\n"+"      {!RK_ON&&<p className=\"note\">El ranking y los duelos en vivo necesitan conexión.</p>}\n    </>);\n  } else if(tab==='games'){\n"),
+]
+
+P+=[("<span><b>Desafío a un amigo</b>","<span><b>Crear un desafío o duelo</b>")]

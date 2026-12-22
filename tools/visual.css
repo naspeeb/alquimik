@@ -72,3 +72,4 @@
 .livebar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin:-4px 0 10px;border-radius:12px;background:color-mix(in srgb,#4f8cff 14%,transparent);overflow:hidden;font-size:14px}
 .livebar i{position:absolute;left:0;bottom:0;height:3px;background:#4f8cff;transition:width .4s}.livebar .lvok{font-weight:900;color:var(--ok)}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}.qrsvg{border-radius:12px;background:#fff;padding:4px}.qrbox small{color:var(--mu)}
+.tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}.tab{font-size:12px}
