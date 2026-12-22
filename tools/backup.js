@@ -1,0 +1,47 @@
+/* ---- respaldo del progreso: archivo manual y copia en la nube con código privado ---- */
+const BK_CODEK='alquimik.bkcode',BK_LASTK='alquimik.bklast';
+const bkKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++)a.push(localStorage.key(i));return a}
+const bkKeysOK=()=>bkKeys().filter(k=>(k.startsWith('troncaliq')||k.startsWith('alquimik.'))&&k!==BK_CODEK&&k!==BK_LASTK);
+const bkSnap=()=>{const d={};bkKeysOK().forEach(k=>{d[k]=localStorage.getItem(k)});return {app:'alquimik',v:1,at:new Date().toISOString(),ver:(typeof APP_VER!=='undefined'?APP_VER:''),data:d}};
+const bkValid=o=>o&&o.app==='alquimik'&&o.data&&typeof o.data==='object'&&Object.keys(o.data).some(k=>k.startsWith('troncaliq'));
+const bkApply=o=>{bkKeysOK().forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if((k.startsWith('troncaliq')||k.startsWith('alquimik.'))&&typeof v==='string')localStorage.setItem(k,v)});const P=Storage.prototype;P.setItem=function(){};P.removeItem=function(){};setTimeout(()=>location.reload(),150)};
+const bkSummary=o=>{try{const p=JSON.parse(o.data['troncaliq.v2']||'{}');const n=Object.values(p.prog||{}).filter(x=>x&&(x.best||0)>=4).length;return `${p.xp||0} XP · ${n} niveles aprobados`}catch(e){return ''}};
+const bkGen=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=new Uint32Array(24);crypto.getRandomValues(r);return Array.from(r,x=>A[x%A.length]).join('')};
+const bkFmt=c=>(c||'').replace(/(.{4})(?=.)/g,'$1-');
+const bkClean=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const bkCloudSave=async code=>{const r=await rkRpc('alq_backup_save',{p_code:code,p_data:bkSnap()});localStorage.setItem(BK_LASTK,String(Date.now()));return r};
+const bkCloudLoad=async code=>rkRpc('alq_backup_load',{p_code:code});
+/* copia automática: si hay código, sube al salir de la app y cada 10 minutos de uso */
+(function(){if(typeof document==='undefined'||!document.addEventListener||typeof localStorage==='undefined')return;let busy=false;const tick=async(force)=>{const c=localStorage.getItem(BK_CODEK);if(!c||busy||!navigator.onLine)return;const last=+localStorage.getItem(BK_LASTK)||0;if(!force&&Date.now()-last<10*60000)return;busy=true;try{await bkCloudSave(c)}catch(e){}busy=false};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick(true)});setInterval(()=>tick(false),60000);setTimeout(()=>tick(false),8000)})();
+
+function BackupBox({toast}){
+ const [mode,setMode]=useState(null),[msg,setMsg]=useState(''),[pend,setPend]=useState(null),[code,setCode]=useState(()=>localStorage.getItem(BK_CODEK)||''),[inp,setInp]=useState(''),[busy,setBusy]=useState(false);
+ const fileRef=useRef(null);
+ const saveFile=async()=>{const s=JSON.stringify(bkSnap());const d=new Date().toISOString().slice(0,10);const name=`alquimik-respaldo-${d}.json`;
+  try{const f=new File([s],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Respaldo de Alquimik'});toast('Respaldo listo');return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Respaldo descargado')};
+ const readFile=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!bkValid(o))throw 0;setPend(o);setMsg('')}catch(x){setMsg('Ese archivo no es un respaldo de Alquimik.')}};r.readAsText(f)};
+ const turnOn=async()=>{setBusy(true);setMsg('');const c=code||bkGen();try{await bkCloudSave(c);localStorage.setItem(BK_CODEK,c);setCode(c);setMsg('Copia guardada. Anota el código en un lugar seguro: es la única forma de recuperar tu progreso.')}catch(e){setMsg(String(e&&e.message||'').includes('alq_backup')||String(e).includes('404')?'La copia en la nube todavía no está habilitada. Usa el archivo por ahora.':'No pude conectar. Revisa tu internet e intenta de nuevo.')}setBusy(false)};
+ const fetchCode=async()=>{const c=bkClean(inp);if(c.length<20){setMsg('El código tiene 24 letras y números.');return}setBusy(true);setMsg('');try{const o=await bkCloudLoad(c);if(!bkValid(o))setMsg('No encontré una copia con ese código.');else{setPend({...o,code:c})}}catch(e){setMsg('No pude conectar. Revisa tu internet e intenta de nuevo.')}setBusy(false)};
+ const doRestore=()=>{if(pend.code)localStorage.setItem(BK_CODEK,pend.code);bkApply(pend)};
+ if(pend)return(<div className="bkbox"><b>¿Restaurar este respaldo?</b><p className="note" style={{margin:'6px 0'}}>Del {new Date(pend.at).toLocaleString('es-CL')}{pend.ver?` (versión ${pend.ver})`:''}. {bkSummary(pend)}.<br/>Reemplaza el progreso que tienes ahora en este teléfono.</p>
+  <div className="stack12"><button className="btn blue" onClick={doRestore}>Sí, restaurar</button><button className="btn ghost" onClick={()=>setPend(null)}>Cancelar</button></div></div>);
+ return(<div className="bkbox">
+  <b>Respaldo del progreso</b>
+  <p className="note" style={{margin:'4px 0 10px'}}>Tu avance vive solo en este teléfono. Guárdalo para no perderlo si cambias de equipo.</p>
+  <div className="stack12">
+   <button className="btn ghost" onClick={saveFile}>Guardar respaldo en un archivo</button>
+   <button className="btn ghost" onClick={()=>fileRef.current&&fileRef.current.click()}>Restaurar desde un archivo</button>
+   <input ref={fileRef} type="file" accept=".json,application/json" style={{display:'none'}} onChange={readFile}/>
+   {code?<div className="bkcode"><small>Copia automática en la nube activada. Tu código de recuperación:</small><code>{bkFmt(code)}</code>
+     <button className="btn ghost" onClick={()=>{try{navigator.clipboard.writeText(bkFmt(code));toast('Código copiado')}catch(e){}}}>Copiar código</button>
+     <button className="btn ghost" disabled={busy} onClick={turnOn}>{busy?'Guardando…':'Guardar copia ahora'}</button></div>
+    :<button className="btn ghost" disabled={busy} onClick={turnOn}>{busy?'Activando…':'Activar copia automática en la nube'}</button>}
+   {mode!=='code'?<button className="btn ghost" onClick={()=>{setMode('code');setMsg('')}}>Recuperar con un código</button>
+    :<form onSubmit={e=>{e.preventDefault();fetchCode()}}><input className="minp" value={inp} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false} onChange={e=>setInp(e.target.value)} aria-label="Código de recuperación"/><button className="btn blue" type="submit" disabled={busy} style={{marginTop:8}}>{busy?'Buscando…':'Buscar mi copia'}</button></form>}
+  </div>
+  {msg&&<p className="note" style={{marginTop:8}}>{msg}</p>}
+  <p className="note" style={{marginTop:8,fontSize:12}}>El código es privado: no lo compartas. Quien lo tenga puede cargar tu progreso. No es el código de amigo.</p>
+ </div>)}
+(function(){if(typeof document==='undefined'||!document.createElement||!document.head)return;const st=document.createElement('style');st.textContent='.bkbox{margin-top:16px;padding:14px;border-radius:16px;background:var(--card,rgba(127,127,127,.08));border:1px solid rgba(127,127,127,.2);text-align:left}.bkcode{display:flex;flex-direction:column;gap:8px}.bkcode code{font-size:17px;font-weight:700;letter-spacing:1px;word-break:break-all;user-select:all}';document.head.appendChild(st)})();
