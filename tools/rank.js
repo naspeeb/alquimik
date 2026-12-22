@@ -1,5 +1,5 @@
 /* ==== Ranking en línea (Supabase, solo funciones RPC) ==== */
-const RK_URL='',RK_KEY='';
+const RK_URL='https://oxybjssfuleqvyrpykfj.supabase.co',RK_KEY='sb_publishable_VjJmhd08-e7vW8_2DWjceg_7iqdu6oA';
 const RK_ON=!!(RK_URL&&RK_KEY);
 const RKK='alquimik.rank',FRK='alquimik.friends',WKK='alquimik.week';
 const rkLoad=()=>{try{const o=JSON.parse(localStorage.getItem(RKK)||'null');if(o&&o.dev&&o.code)return o}catch(e){}

@@ -311,9 +311,7 @@ P+=[
  ("  const [vq,setVq]=useState(null);const [reto,setReto]=useState(null);\n",
   "  const [vq,setVq]=useState(null);const [reto,setReto]=useState(null);\n  const [rk,setRkS]=useState(rkLoad);const setRk=o=>{setRkS(o);rkSave(o)};const [friends,setFriendsS]=useState(frLoad);const setFriends=a=>{setFriendsS(a);frSave(a)};const [board,setBoard]=useState(null);const [rkTab,setRkTab]=useState('global');const [frIn,setFrIn]=useState('');\n"),
  ("  /* ---- juegos ---- */\n",
-  """  const rkStats=()=>{const passedN=LESSONS.filter(L=>(prog[L.id]?.best||0)>=4).length;const dom=UNITS.filter(u=>u.ls.some(l=>l.boss)&&u.ls.filter(l=>l.boss).every(l=>(prog[l.id]?.best||0)>=4)).length;return [xp,lvlOf(xp),passedN,dom]};
-  useEffect(()=>{if(!RK_ON||!rk.on||!name)return;const id=setTimeout(()=>rkSubmit(rk,name,...rkStats()),4000);return ()=>clearTimeout(id)},[xp,rk.on,name]);
-  const loadBoard=async(t,fr)=>{setBoard({busy:true,rows:[]});try{const codes=t==='amigos'?[rk.code,...(fr||friends)]:null;const rows=await rkBoard(codes,t==='semana'?weekId():null);setBoard({rows:rows||[]})}catch(e){setBoard({err:'No pude cargar el ranking. Revisa tu conexión.',rows:[]})}};
+  """  const loadBoard=async(t,fr)=>{setBoard({busy:true,rows:[]});try{const codes=t==='amigos'?[rk.code,...(fr||friends)]:null;const rows=await rkBoard(codes,t==='semana'?weekId():null);setBoard({rows:rows||[]})}catch(e){setBoard({err:'No pude cargar el ranking. Revisa tu conexión.',rows:[]})}};
   if(view==='rank'){const join=async()=>{let n=name;if(!n){n=(prompt('¿Con qué nombre apareces en el ranking? (máx. 20 letras)')||'').trim().slice(0,20);if(!n)return;setName(n)}const o={...rk,on:true};setRk(o);await rkSubmit(o,n,...rkStats());loadBoard(rkTab)};
     const addFr=()=>{const c=frIn.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6){setToast('El código tiene 6 letras o números');return}if(c===rk.code){setToast('Ese es tu propio código');return}const nf2=friends.includes(c)?friends:[...friends,c];setFriends(nf2);setFrIn('');setToast('Amigo agregado');if(rkTab==='amigos')loadBoard('amigos',nf2)};
     return (<>{Top}<div className="wrap">
@@ -330,3 +328,8 @@ P+=[
  ("      <button className=\"mode\" onClick={()=>{setMode('reto');",
   "      {RK_ON&&<button className=\"mode\" onClick={()=>{setView('rank');setBoard(null)}}><span className=\"ic\" style={{background:'color-mix(in srgb, #ffc93c 20%, transparent)',color:'#ffc93c'}}>{ICON.cup}</span><span><b>Ranking</b><span>Global, de la semana y entre amigos con un código.</span></span></button>}\n      <button className=\"mode\" onClick={()=>{setMode('reto');"),
 ]
+
+P+=[("  const startVidas=t=>{const tp=",
+  """  const rkStats=()=>{const passedN=LESSONS.filter(L=>(prog[L.id]?.best||0)>=4).length;const dom=UNITS.filter(u=>u.ls.some(l=>l.boss)&&u.ls.filter(l=>l.boss).every(l=>(prog[l.id]?.best||0)>=4)).length;return [xp,lvlOf(xp),passedN,dom]};
+  useEffect(()=>{if(!RK_ON||!rk.on||!name)return;const id=setTimeout(()=>rkSubmit(rk,name,...rkStats()),4000);return ()=>clearTimeout(id)},[xp,rk.on,name]);
+  const startVidas=t=>{const tp=""")]
