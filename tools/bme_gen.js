@@ -142,3 +142,61 @@ GX.tm=(GX.tm||[]).concat([
    SN('¿Composición media del destilado?',yb,[y0,x1,(x1+x2)/2],'',3,'ȳ = (L₁x₁ − L₂x₂)/(L₁ − L₂).'),
    SQ('¿Por qué ȳ es menor que la del primer vapor?',['Porque el vapor se va empobreciendo a medida que el líquido pierde liviano','Por un error de redondeo','Porque el condensador pierde calor','Porque α cambia'],'El destilado acumulado es un promedio de vapores cada vez más pobres.')]}}
 ]);
+/* Transferencia de Calor: estanque encamisado y evaporador de un efecto */
+GX.tc=(GX.tc||[]).concat([
+ ()=>{const m=pick([1000,2000,3000,5000]),cp=pick([3.8,4.0,4.18]),T0=pick([15,20,25]),T=pick([70,80,90]),Ts=pick([120,133,144]),U=pick([400,600,800,1000]),A=pick([4,6,8,10]);
+  const t=m*cp*1000/(U*A)*Math.log((Ts-T0)/(Ts-T))/60,Q0=U*A*(Ts-T0)/1000;
+  return {st:`Un estanque agitado con ${m} kg de solución (c_p = ${nf(cp,2)} kJ/(kg·K)) a ${T0} °C se calienta con vapor que condensa a ${Ts} °C en la chaqueta. U = ${U} W/(m²·K) y A = ${A} m². Se quiere llegar a ${T} °C.`,steps:[
+   SQ('¿Qué supuesto permite usar una sola temperatura para el contenido?',['Que está bien mezclado por el agitador','Que Bi > 10','Que el vapor no condensa','Que la chaqueta es adiabática'],'Mezcla perfecta: la temperatura es uniforme en el estanque.'),
+   SN('¿Calor transferido al inicio?',Q0,[U*A*(T-T0)/1000,Q0*2,U*(Ts-T0)/1000],'kW',1,'q = U·A·(T_s − T₀).'),
+   SN('¿Tiempo de calentamiento?',t,[m*cp*1000*(T-T0)/(U*A*(Ts-T0))/60*0.5,t*2,t/2],'min',1,'t = (m·c_p/UA)·ln[(T_s − T₀)/(T_s − T)].'),
+   SQ('Si el contenido fuera muy viscoso, ¿qué cambiarías?',['Un impulsor tipo ancla que barra la pared','Más deflectores','Una turbina de disco más rápida','Nada'],'En régimen laminar el ancla renueva la capa junto a la pared.')]}},
+ ()=>{const F=pick([2000,3000,5000]),xF=pick([0.05,0.08,0.1]),xL=pick([0.3,0.4,0.5]),TF=pick([20,30,40]),T1=pick([60,70,80]),lam=pick([2300,2330,2350]),lS=pick([2150,2200]),TS=pick([110,120,130]),U=pick([1500,2000,2500]),cp=pick([3.9,4.0]);
+  const L=F*xF/xL,V=F-L,q=(F*cp*(T1-TF)+V*lam)/3600,S=q*3600/lS,A=q*1000/(U*(TS-T1)),e=V/S;
+  return {st:`Un evaporador de un efecto concentra ${F} kg/h de una solución desde ${Math.round(xF*100)} % hasta ${Math.round(xL*100)} % de sólidos. La alimentación entra a ${TF} °C (c_p = ${nf(cp,1)} kJ/(kg·K)) y hierve a ${T1} °C (λ = ${lam} kJ/kg). Se calienta con vapor a ${TS} °C (λ_S = ${lS} kJ/kg) y U = ${U} W/(m²·K).`,steps:[
+   SN('¿Flujo de concentrado?',L,[F*xL/xF/10,F-L,F*xF],'kg/h',0,'Balance de sólidos: L = F·x_F/x_L.'),
+   SN('¿Agua evaporada?',V,[L,F,V/2],'kg/h',0,'V = F − L.'),
+   SN('¿Calor necesario?',q,[V*lam/3600,q*3.6,F*cp*(T1-TF)/3600],'kW',1,'q = F·c_p·(T₁ − T_F) + V·λ, en kJ/h ÷ 3600.'),
+   SN('¿Vapor de calefacción?',S,[V,S*2,q*3600/lam],'kg/h',0,'S = q/λ_S.'),
+   SN('¿Área de transferencia?',A,[A*2,q*1000/(U*(TS-TF)),A/2],'m²',1,'A = q/(U·(T_S − T₁)).'),
+   SN('¿Economía?',e,[S/V,1,e*2],'',2,'Economía = V/S.')]}}
+]);
+/* Equilibrio (Raoult modificada), Reactores 2 (enzimático continuo), Control (Bode), Físico-Química (gas-vapor), Electroquímica (corriente límite) */
+GX.tq=(GX.tq||[]).concat([()=>{const A=pick([0.6,0.9,1.2,1.5]),P1=pick([80,100,120]),P2=pick([30,40,50]),x1=pick([0.2,0.3,0.4,0.6]);const x2=1-x1,g1=Math.exp(A*x2*x2),g2=Math.exp(A*x1*x1),P=x1*g1*P1+x2*g2*P2,y1=x1*g1*P1/P,Pid=x1*P1+x2*P2;
+ return {st:`Una mezcla líquida binaria con x₁ = ${nf(x1,2)} está a una temperatura donde P₁^sat = ${P1} kPa y P₂^sat = ${P2} kPa. Su G^E sigue Margules de un parámetro con A = ${nf(A,1)}.`,steps:[
+  SN('¿γ₁?',g1,[Math.exp(A*x1*x1),1,Math.exp(A*x2)],'',3,'ln γ₁ = A·x₂².'),
+  SN('¿γ₂?',g2,[g1,1,Math.exp(A*x1)],'',3,'ln γ₂ = A·x₁².'),
+  SN('¿Presión de burbuja?',P,[Pid,P*1.2,x1*P1+x2*P2*g2],'kPa',1,'P = x₁γ₁P₁^sat + x₂γ₂P₂^sat.'),
+  SN('¿y₁ del primer vapor?',y1,[x1*P1/Pid,x1,1-y1],'',3,'y₁ = x₁γ₁P₁^sat/P.'),
+  SQ('Con A > 0 la presión de burbuja, comparada con la de Raoult:',['Es mayor: desviación positiva','Es menor','Es igual','No se puede saber'],'γ > 1 aumenta la tendencia a escapar.')]}}]);
+GX.rq2=(GX.rq2||[]).concat([()=>{const Vm=pick([2,5,8,10]),Km=pick([1,2,5,10]),S0=pick([10,20,50,100]),X=pick([0.8,0.9,0.95]),F=pick([0.5,1,2]);
+ const tc=(S0*X+Km*X/(1-X))/Vm,tp=(S0*X+Km*Math.log(1/(1-X)))/Vm;
+ return {st:`Una enzima soluble sigue Michaelis-Menten con V_máx = ${Vm} mM/min y K_M = ${Km} mM. Se alimentan ${F} L/min con S₀ = ${S0} mM y se quiere X = ${nf(X,2)}, sin inhibición ni inactivación.`,steps:[
+  SN('¿Sustrato a la salida?',S0*(1-X),[S0*X,S0,Km],'mM',2,'S = S₀(1 − X).'),
+  SN('¿Tiempo de residencia en un tanque agitado continuo?',tc,[tp,tc*2,S0*X/Vm],'min',1,'τ = [S₀X + K_M·X/(1 − X)]/V_máx.'),
+  SN('¿Tiempo de residencia en flujo pistón?',tp,[tc,tp/2,S0*X/Vm],'min',1,'τ = [S₀X + K_M·ln(1/(1 − X))]/V_máx.'),
+  SN('¿Volumen del reactor de flujo pistón?',tp*F,[tc*F,tp/F,tp],'L',1,'V = τ·F.'),
+  SQ(`¿Por qué el pistón necesita menos volumen?`,['Porque la mayoría del sustrato reacciona a concentraciones altas, donde la velocidad es mayor','Porque usa más enzima','Porque no hay mezcla de reactantes','No es cierto'],'El tanque agitado opera todo a la concentración de salida, la más baja.')]}}]);
+GX.ctrl=(GX.ctrl||[]).concat([()=>{const K=pick([1,2,3,5]),tau=pick([2,5,10]),w=pick([0.1,0.2,0.5,1]),Ai=pick([1,2,5]);const AR=K/Math.sqrt(1+w*w*tau*tau),ph=-Math.atan(w*tau)*180/Math.PI;
+ return {st:`Un proceso G(s) = ${K}/(${tau}s + 1) recibe una entrada sinusoidal de amplitud ${Ai} y frecuencia ω = ${nf(w,1)} rad/min. Se espera a que pase el transiente.`,steps:[
+  SN('¿ωτ?',w*tau,[w/tau,tau/w,w*tau*2],'',2,'Producto adimensional.'),
+  SN('¿Razón de amplitudes?',AR,[K,K/(1+w*tau),AR/K],'',3,'AR = K/√(1 + ω²τ²).'),
+  SN('¿Amplitud de la salida?',AR*Ai,[K*Ai,Ai,AR],'',3,'Amplitud de salida = AR·amplitud de entrada.'),
+  SN('¿Desfase?',ph,[-ph,ph/2,-90],'°',1,'φ = −arctan(ωτ).'),
+  SQ('Si la frecuencia sube mucho, la salida:',['Se atenúa y el desfase tiende a −90°','Se amplifica','No cambia','Se adelanta 90°'],'Un primer orden filtra las oscilaciones rápidas.')]}}]);
+GX.fq=(GX.fq||[]).concat([()=>{const T=pick([25,30,35]),HR=pick([50,60,70,80]),T2=pick([5,10,15]),P=101.325;const ps=T=>Math.pow(10,8.07131-1730.63/(233.426+T))*0.133322;
+ const pv=HR/100*ps(T),Y=0.622*pv/(P-pv),Tr=1730.63/(8.07131-Math.log10(pv/0.133322))-233.426,p2=ps(T2),Y2=0.622*p2/(P-p2),cond=Math.max(0,Y-Y2)*1000;
+ if(cond<=0.5)return GX.fq[GX.fq.length-1]();
+ return {st:`Aire a ${T} °C, 1 atm y ${HR} % de humedad relativa se enfría a presión constante hasta ${T2} °C. Usa Antoine para el agua: log₁₀P(mmHg) = 8,07131 − 1730,63/(233,426 + T).`,steps:[
+  SN('¿Presión de saturación del agua a la temperatura inicial?',ps(T),[ps(T)*HR/100,ps(T)*10,ps(T2)],'kPa',3,'Antoine y 1 mmHg = 0,133322 kPa.'),
+  SN('¿Presión parcial del vapor?',pv,[ps(T),pv*2,HR/100*P/10],'kPa',3,'p_v = HR·P^sat.'),
+  SN('¿Humedad absoluta?',Y*1000,[0.622*pv/P*1000*1.5,Y*622,pv/P*1000],'g agua/kg aire seco',2,'Y = 0,622·p_v/(P − p_v).'),
+  SN('¿Punto de rocío?',Tr,[T2,T-HR/10,Tr+8],'°C',1,'Temperatura donde P^sat = p_v.'),
+  SN('¿Agua condensada por kg de aire seco?',cond,[Y*1000,Y2*1000,cond*2],'g',2,'Y − Y_sat a la temperatura final.')]}}]);
+GX.elec=(GX.elec||[]).concat([()=>{const n=pick([1,2]),km=pick([1,2,5])*1e-5,C0=pick([5,10,20]),A=pick([0.5,1,2]),V=pick([10,20,50]),f=pick([0.5,0.2,0.1]);
+ const iL=n*96485*km*C0,I=iL*A,t=V/1000/(km*A)*Math.log(1/f)/3600;
+ return {st:`Un reactor batch electroquímico de ${V} L remueve un ion metálico (${n} electrón${n>1?'es':''}) de ${C0} mol/m³ sobre un cátodo de ${nf(A,1)} m² con k_m = ${nf(km*1e5,0)}×10⁻⁵ m/s, operando a corriente límite. Se quiere bajar la concentración al ${Math.round(f*100)} % de la inicial.`,steps:[
+  SN('¿Densidad de corriente límite inicial?',iL,[iL/n*(n===1?2:1),km*C0,iL*10],'A/m²',2,'i_L = n·F·k_m·C₀.'),
+  SN('¿Corriente inicial?',I,[iL,I*2,iL/A],'A',2,'I = i_L·A.'),
+  SN('¿Tiempo necesario?',t,[t*2,V/1000/(km*A)*(1-f)/3600,t/2],'h',2,'C = C₀·exp(−k_m·A·t/V) → t = (V/(k_m·A))·ln(C₀/C).'),
+  SQ('Para acortar ese tiempo, lo más efectivo es:',['Aumentar k_m (más agitación) o el área del cátodo','Subir el voltaje sobre el límite','Bajar la temperatura','Usar menos electrolito'],'A corriente límite manda el transporte de masa.')]}}]);
