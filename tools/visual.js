@@ -7,20 +7,21 @@ function Sim({cfg}){
   const X=t=>x0+(t-xp.min)/(xp.max-xp.min)*w;
   const Y=v=>y0-(Math.max(ya,Math.min(yb,v))-ya)/(yb-ya)*h;
   const ser=cfg.s.map((s,i)=>{const segs=[[]];for(let k=0;k<=180;k++){const t=xp.min+(xp.max-xp.min)*k/180;const v=s.f({...p,[cfg.x]:t});if(Number.isFinite(v)&&v>=ya-(yb-ya)*0.01&&v<=yb+(yb-ya)*0.01)segs[segs.length-1].push([X(t),Y(v)]);else if(segs[segs.length-1].length)segs.push([])}const pts=segs.filter(g=>g.length>1)
-    const v=s.f(p);return {...s,c:s.c||SIMC[i],pts,mv:Number.isFinite(v)?v:null}});
+    const v=s.f(p);return {...s,pts,mv:Number.isFinite(v)?v:null}});
+  {const used=new Set(ser.filter(s=>s.c).map(s=>s.c));const free=SIMC.filter(c=>!used.has(c));let k=0;ser.forEach(s=>{if(!s.c)s.c=free[k++]||SIMC[k%SIMC.length]})}
   const out=cfg.out?cfg.out(p):[];
   return (<div className="sim">
     <div className="simh"><span>{ICON.spark||'✦'}</span> Juega con la idea</div>
     {cfg.q&&<p className="simq">{cfg.q}</p>}
     <svg viewBox="0 0 320 180" className="dg" role="img" aria-label={cfg.yl+' contra '+xp.n}>
       {ya<0&&yb>0&&Ln(`M${x0} ${Y(0)}H${x0+w}`,CL.mu,1,'3 4')}
-      {Ax(cfg.xl||xp.n,cfg.yl)}
-      {Tx(x0-4,y0-h+4,nf(yb,2),CL.mu,'end',10)}{Tx(x0-4,y0+3,nf(ya,2),CL.mu,'end',10)}
-      {Tx(x0,y0+16,nf(xp.min,2),CL.mu,'middle',10)}
+      {Ln(`M${x0} ${y0-h}V${y0}H${x0+w}`,CL.mu,2)}{Tx(x0+w/2,y0+16,cfg.xl||xp.n,CL.mu,'middle',11)}{Tx(x0+6,y0-h+4,cfg.yl,CL.mu,'start',11)}
+      {Tx(x0-6,y0-h+4,nf(yb,2),CL.mu,'end',10)}{Tx(x0-6,y0+3,nf(ya,2),CL.mu,'end',10)}
+      {Tx(x0,y0+16,nf(xp.min,2),CL.mu,'middle',10)}{Tx(x0+w,y0+16,nf(xp.max,2),CL.mu,'end',10)}
       {ser.map((s,i)=><g key={i}>{s.pts.map((g,j)=><g key={j}>{Pl(g,s.c,s.w||3,s.dash)}</g>)}{s.mv!==null&&!s.nomk&&s.mv>=ya&&s.mv<=yb&&Dot(X(p[cfg.x]),Y(s.mv),s.c,5.5)}</g>)}
       {Ln(`M${X(p[cfg.x])} ${y0}V${y0-h}`,CL.mu,1,'2 4')}
-      {ser.some(s=>s.n)&&<rect x={x0+w-102} y={y0-h+2} width="104" height={ser.filter(s=>s.n).length*15+6} rx="6" fill="#0f141c" opacity=".85"/>}{ser.filter(s=>s.n).map((s,i)=><g key={'l'+i}><rect x={x0+w-96} y={y0-h+8+i*15} width="10" height="4" rx="2" fill={s.c}/>{Tx(x0+w-82,y0-h+13+i*15,s.n,CL.ink,'start',10)}</g>)}
-    </svg>
+      </svg>
+    {ser.some(s=>s.n)&&<div className="simleg">{ser.filter(s=>s.n).map((s,i)=><span key={i}><i style={{background:s.dash?'none':s.c,borderTop:s.dash?`3px dashed ${s.c}`:'none'}}/>{s.n}</span>)}</div>}
     {out.length>0&&<div className="simo">{out.map((o,i)=><div key={i}><small>{o[0]}</small><b>{o[1]}</b></div>)}</div>}
     {cfg.ps.map(q=><label className="simr" key={q.k}><span>{q.n}</span><input type="range" min={q.min} max={q.max} step={q.st} value={p[q.k]} onChange={e=>{const v=+e.target.value;setP(o=>({...o,[q.k]:v}))}}/><b>{nf(p[q.k],q.d??2)}{q.u?' '+q.u:''}</b></label>)}
     {cfg.note&&<p className="simn">{cfg.note(p)}</p>}

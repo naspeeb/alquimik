@@ -99,3 +99,4 @@
 html{background:#0b0e13}
 body{min-height:100vh;min-height:100dvh}
 @media (prefers-color-scheme: light){html{background:#ffffff}}
+.simleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-6px 0 12px;font-size:13px;font-weight:700;color:var(--ink)}.simleg span{display:flex;align-items:center;gap:6px}.simleg i{display:inline-block;width:18px;height:4px;border-radius:2px}
