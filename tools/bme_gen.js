@@ -22,3 +22,14 @@ const BMEG=[
    SQ('Si te dan la composición del producto seco, ¿qué equipo resuelves primero?',['El secador o el global','El filtro','El cristalizador','El sedimentador'],'Ahí el producto está completamente especificado.')]}}
 ];
 GX.bme=(GX.bme||[]).concat(BMEG);
+const CADT=[[32,0],[64,0.34],[96,0.68],[128,1.02],[160,1.36],[192,1.7],[224,2.04],[272,2.38],[320,2.72]],TSIMT=[[0.1,0],[0.3,35],[0.5,70],[0.7,105],[0.9,140],[1.2,175],[1.5,210],[1.8,245],[2.1,280],[2.4,315],[2.7,350]];
+const r2=x=>Math.round(x*100+1e-9)/100;
+GX.prev=(GX.prev||[]).concat([()=>{const W=[rnd(80,600,10),rnd(80,600,10),rnd(80,600,10)],D=[rnd(0,90,5),rnd(0,90,5),rnd(0,90,5)];const FV=[[0.25,0.5,1,1.5,2.5],[0.25,0.5,1,1.5,2.5],[0.25,0.5,1,1.5,2.5]].map(a=>R()<0.5?0:pick(a));
+  const ts=D.map((d,i)=>r2(d*100/W[i])),tsp=Math.round((ts[0]+ts[1]+ts[2])/3+1e-9),fi=FV.map((f,i)=>r2(f*100/W[i])),fp=r2((fi[0]+fi[1]+fi[2])/3),tsim=(TSIMT.find(([m])=>fp<=m)||[0,385])[1],tst=tsp+tsim,cad=(CADT.find(([m])=>tst<=m)||[0,3.06])[1];
+  const nm={0.25:'una invalidez de 20 %',0.5:'una invalidez de 30 %',1:'una invalidez de 50 %',1.5:'una invalidez de 75 %',2.5:'una muerte'};
+  return {st:`Una empresa tuvo en sus tres últimos periodos anuales: ${W.map((w,i)=>`periodo ${i+1}: ${w} trabajadores promedio, ${D[i]} días perdidos${FV[i]?' y '+nm[FV[i]]:''}`).join('; ')}. Calcula su cotización adicional diferenciada.`,steps:[
+   SN('¿Tasa promedio por incapacidad temporal (entera)?',tsp,[tsp+3,Math.max(0,tsp-2),Math.round(ts[0])],'',0,`Tasas por periodo: ${ts.map(x=>nf(x,2)).join('; ')}. Se promedian y se redondea a entero.`),
+   SN('¿Factor promedio de invalideces y muertes?',fp,[r2(fp+0.1),r2(fp+0.25),r2(fp*2+0.4)],'',2,`Por periodo: factor × 100 / trabajadores = ${fi.map(x=>nf(x,2)).join('; ')}. Promedio de los tres.`),
+   SN('¿Tasa por invalideces y muertes (tabla)?',tsim,[tsim+35,tsim+70,tsim+105],'',0,'Se lee en la tabla: 0,11–0,30 → 35; 0,31–0,50 → 70; 0,51–0,70 → 105…'),
+   SN('¿Cotización adicional?',cad,[r2(cad+0.34),r2(cad+0.68),r2(cad+1.02)],'%',2,`Tasa total = ${tsp} + ${tsim} = ${tst}. Tramos: 0–32 → 0; 33–64 → 0,34; 65–96 → 0,68; 97–128 → 1,02…`),
+   SN('¿Cotización total que paga la empresa?',r2(0.93+cad),[cad,r2(0.9+cad),r2(0.93+cad+0.34)],'%',2,'Básica 0,93 % más la adicional.')]}}]);

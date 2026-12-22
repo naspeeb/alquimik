@@ -1,14 +1,13 @@
 /* ==== Ramos nuevos: Dibujo de Ingeniería, Ciencia de los Materiales, Diseño Mecánico ==== */
 Object.assign(TOP,{
-  dib:{n:'Dibujo de Ingeniería',c:'#8ecae6'},
+  dib:{n:'Interpretación de Planos',c:'#8ecae6'},
   cmat:{n:'Ciencia de los Materiales',c:'#e9c46a'},
-  dmec:{n:'Diseño Mecánico',c:'#f4a261'}
+  dmec:{n:'Diseño de Equipos',c:'#f4a261'}
 });
-ORDER.splice(ORDER.indexOf('bme')+1,0,'dib');
-ORDER.splice(ORDER.indexOf('fq')+1,0,'cmat');
-ORDER.splice(ORDER.indexOf('prev')+1,0,'dmec');
-Object.assign(SEM,{dib:2,cmat:5,dmec:7});
-Object.assign(CODE,{dib:'EIQ 250',cmat:'EIQ 261',dmec:'Diseño de Equipos'});
+ORDER.splice(ORDER.indexOf('tg')+1,0,'cmat','dib');
+ORDER.splice(ORDER.indexOf('amb')+1,0,'dmec');
+Object.assign(SEM,{dib:5,cmat:5,dmec:9});
+Object.assign(CODE,{dib:'EIQ 314',cmat:'EIQ 262',dmec:'EIQ 518'});
 Object.assign(UIDEA,{
  dib:'Un plano es un idioma: con vistas, cortes, cotas y símbolos normalizados cualquiera puede fabricar o montar lo que dibujaste sin preguntarte nada.',
  cmat:'Las propiedades de un material salen de su estructura (enlaces, cristal, defectos, fases) y los procesos cambian esa estructura: por eso el mismo acero puede ser blando o durísimo.',
