@@ -1,5 +1,6 @@
 # Reemplazos exactos de notación para alinear con el material de cada ramo
 NOTA=[
+("return (<>{Top}<div className=\"wrap\" style={{paddingBottom:100}}>{body}</div>{Tabs}{Toast()}{MenuEl}{EvoEl}</>);","return (<>{Top}<div className=\"wrap\" style={{paddingBottom:100}}>{body}</div>{Tabs}{Toast()}{MenuEl}{EvoEl}<GaPrompt/></>);"),
 ("].map(I=>({...I,integ:true,g:[],idea:'Un problema real casi nunca es de un solo ramo: el resultado de un cálculo es el dato del siguiente. '+I.ramos.map(t=>TOP[t]?TOP[t].n:t).join(', ')+'.'}));\n\n/* ================= REPASO ESPACIADO","].map(I=>({...I,integ:true,g:[],idea:'Un problema real casi nunca es de un solo ramo: el resultado de un cálculo es el dato del siguiente. '+I.ramos.map(t=>TOP[t]?TOP[t].n:t).join(', ')+'.'}));\nINTEG.unshift(...integMore().slice(0,1));INTEG.push(...integMore().slice(1));\n\n/* ================= REPASO ESPACIADO"),
 ("{ENF[u.t]&&<div className=\"ncard enfc\">","<DomMap t={u.t} prog={prog} fallos={fallos} goNotes={goNotes}/>\n        {ENF[u.t]&&<div className=\"ncard enfc\">"),
 ("{L.prueba?'Prueba '+L.prof:L.integ?","{L.ens?(L.diag?'Diagnóstico':'Ensayo'):L.rep?'Repaso':L.prueba?'Prueba '+L.prof:L.integ?"),

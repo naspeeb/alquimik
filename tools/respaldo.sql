@@ -27,3 +27,32 @@ $$;
 
 grant execute on function public.alq_backup_save(text, jsonb) to anon;
 grant execute on function public.alq_backup_load(text) to anon;
+
+-- Copia ligada a la cuenta Google (Supabase Auth)
+create table if not exists public.alq_backup_user(
+  uid uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.alq_backup_user enable row level security;
+revoke all on public.alq_backup_user from anon, authenticated;
+
+create or replace function public.alq_backup_save_me(p_data jsonb)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'sin sesión'; end if;
+  if p_data is null or pg_column_size(p_data) > 3000000 then raise exception 'respaldo no válido'; end if;
+  insert into public.alq_backup_user(uid, data, updated_at) values (auth.uid(), p_data, now())
+  on conflict (uid) do update set data = excluded.data, updated_at = now();
+  return true;
+end $$;
+
+create or replace function public.alq_backup_load_me()
+returns jsonb language sql security definer set search_path = public as $$
+  select data from public.alq_backup_user where uid = auth.uid();
+$$;
+
+revoke execute on function public.alq_backup_save_me(jsonb) from public, anon;
+revoke execute on function public.alq_backup_load_me() from public, anon;
+grant execute on function public.alq_backup_save_me(jsonb) to authenticated;
+grant execute on function public.alq_backup_load_me() to authenticated;
