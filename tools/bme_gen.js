@@ -28,8 +28,33 @@ GX.prev=(GX.prev||[]).concat([()=>{const W=[rnd(80,600,10),rnd(80,600,10),rnd(80
   const ts=D.map((d,i)=>r2(d*100/W[i])),tsp=Math.round((ts[0]+ts[1]+ts[2])/3+1e-9),fi=FV.map((f,i)=>r2(f*100/W[i])),fp=r2((fi[0]+fi[1]+fi[2])/3),tsim=(TSIMT.find(([m])=>fp<=m)||[0,385])[1],tst=tsp+tsim,cad=(CADT.find(([m])=>tst<=m)||[0,3.06])[1];
   const nm={0.25:'una invalidez de 20 %',0.5:'una invalidez de 30 %',1:'una invalidez de 50 %',1.5:'una invalidez de 75 %',2.5:'una muerte'};
   return {st:`Una empresa tuvo en sus tres últimos periodos anuales: ${W.map((w,i)=>`periodo ${i+1}: ${w} trabajadores promedio, ${D[i]} días perdidos${FV[i]?' y '+nm[FV[i]]:''}`).join('; ')}. Calcula su cotización adicional diferenciada.`,steps:[
-   SN('¿Tasa promedio por incapacidad temporal (entera)?',tsp,[tsp+3,Math.max(0,tsp-2),Math.round(ts[0])],'',0,`Tasas por periodo: ${ts.map(x=>nf(x,2)).join('; ')}. Se promedian y se redondea a entero.`),
+   SN('¿Tasa promedio por incapacidad temporal (entera)?',tsp,[tsp+2,tsp+5,tsp+9],'',0,`Tasas por periodo: ${ts.map(x=>nf(x,2)).join('; ')}. Se promedian y se redondea a entero.`),
    SN('¿Factor promedio de invalideces y muertes?',fp,[r2(fp+0.1),r2(fp+0.25),r2(fp*2+0.4)],'',2,`Por periodo: factor × 100 / trabajadores = ${fi.map(x=>nf(x,2)).join('; ')}. Promedio de los tres.`),
    SN('¿Tasa por invalideces y muertes (tabla)?',tsim,[tsim+35,tsim+70,tsim+105],'',0,'Se lee en la tabla: 0,11–0,30 → 35; 0,31–0,50 → 70; 0,51–0,70 → 105…'),
    SN('¿Cotización adicional?',cad,[r2(cad+0.34),r2(cad+0.68),r2(cad+1.02)],'%',2,`Tasa total = ${tsp} + ${tsim} = ${tst}. Tramos: 0–32 → 0; 33–64 → 0,34; 65–96 → 0,68; 97–128 → 1,02…`),
    SN('¿Cotización total que paga la empresa?',r2(0.93+cad),[cad,r2(0.9+cad),r2(0.93+cad+0.34)],'%',2,'Básica 0,93 % más la adicional.')]}}]);
+const fSJ=(e,D,Re)=>0.25/Math.pow(Math.log10(e/(3.7*D)+5.74/Math.pow(Re,0.9)),2);
+GX.mf=(GX.mf||[]).concat([
+ ()=>{const Dn=pick([['1"',0.0266],['1½"',0.0409],['2"',0.0525]]),D=Dn[1],mat=pick([['acero comercial',0.045e-3],['hierro galvanizado',0.15e-3],['hierro fundido',0.26e-3]]),Ql=rnd(120,240,10),L=rnd(80,160,10)+50,rho=997,mu=0.891e-3;
+  const Q=Ql/60000,V=Q/(Math.PI*D*D/4),Re=rho*V*D/mu,f=fSJ(mat[1],D,Re),H=f*L/D*V*V/19.62;const A=Math.round(H*1.2+20+Ql*Ql*0.0008),B=Math.round(H*0.6);
+  return {st:`Un circuito cerrado de enfriamiento con agua a 25 °C (ρ = 997 kg/m³, μ = 0,891·10⁻³ Pa·s) tiene ${L} m de longitud total, contando las longitudes equivalentes del intercambiador y del chiller. Se eligió cañería de ${Dn[0]} (D = ${nf(D,4)} m) de ${mat[0]} (ε = ${nf(mat[1]*1000,3)} mm) y se requieren ${Ql} L/min.`,steps:[
+   SQ('¿Qué términos quedan en el balance de energía del circuito?',['Solo la pérdida por fricción','Δz y la fricción','ΔP y Δz','La energía cinética'],'Al volver al mismo punto, ΔP = ΔV = Δz = 0.'),
+   SN('¿Velocidad en la cañería?',V,[V*2,V/2,Q/D],'m/s',2,'V = Q/(πD²/4).'),
+   SN('¿Número de Reynolds?',Re,[Re/10,Re*2,rho*V/mu],'',0,'Re = ρVD/μ.'),
+   SN('¿Factor de fricción (Swamee-Jain)?',f,[f*2,64/Re,f/2],'',4,'f = 0,25/[log(ε/3,7D + 5,74/Re^0,9)]².'),
+   SN('¿Altura que debe entregar la bomba?',H,[H/2,H*2,f*L/D*V],'m',1,'H = f·(L/D)·V²/(2g).'),
+   SQ(`Una bomba con curva H = ${A} − 0,0008·Q² (Q en L/min), ¿sirve?`,A-0.0008*Ql*Ql>=H?['Sí: en ese caudal entrega más que lo requerido','No: entrega menos','Solo si se duplica el diámetro','No se puede saber']:['No: entrega menos que lo requerido','Sí: entrega más','Siempre sirve','No se puede saber'],`En ${Ql} L/min entrega ${nf(A-0.0008*Ql*Ql,1)} m y se requieren ${nf(H,1)} m.`)]}},
+ ()=>{const T=pick([[30,4.25,995.6],[40,7.38,992.2],[50,12.35,988.0],[60,19.94,983.2]]),Pa=rnd(720,760,10),z=pick([-1.5,-1,0.5,1,2]),k=pick([0.0001,0.00015,0.0002]);const P=Pa*133.322,g=9.81,rho=T[2];
+  const A0=P/(rho*g)+z-T[1]*1000/(rho*g),a=0.0002,c=2;const Qm=Math.sqrt((A0-c)/(a+k));
+  return {st:`Una bomba succiona agua a ${T[0]} °C (ρ = ${nf(rho,1)} kg/m³, P_sat = ${nf(T[1],2)} kPa) desde un estanque abierto cuyo nivel está ${z>=0?nf(z,1)+' m sobre':nf(-z,1)+' m bajo'} la bomba. La presión atmosférica es ${Pa} mmHg. La pérdida en la succión es h_L = ${k}·Q² (m, con Q en L/min) y el NPSH requerido es 0,0002·Q² + 2.`,steps:[
+   SN('¿Presión atmosférica en metros de agua?',P/(rho*g),[Pa/1000,P/(1000),Pa*13.6/rho],'m',2,'Patm/(ρg), con Patm en Pa.'),
+   SN('¿NPSH disponible con caudal casi cero?',A0,[A0+T[1]*1000/(rho*g)*2,P/(rho*g),A0-z*2],'m',2,'NPSH_D = Patm/ρg + z − Psat/ρg (sin pérdidas).'),
+   SN('¿Caudal máximo sin cavitación?',Qm,[Qm*1.4,Qm*0.6,Math.sqrt(A0/a)],'L/min',0,'Iguala: A₀ − k·Q² = 0,0002·Q² + 2 → Q = √[(A₀ − 2)/(k + 0,0002)].'),
+   SQ('Si el agua se calienta 10 °C más, el caudal máximo:',['Baja','Sube','No cambia','Se duplica'],'Sube la presión de vapor y baja el NPSH disponible.')]}}
+]);
+GX.amb=(GX.amb||[]).concat([()=>{const Q=pick([0.01,0.02,0.05,0.1]),C0=rnd(500,2000,100),C=pick([50,80,100,150,200]),k=pick([0.05,0.08,0.1,0.15,0.2]);const V=Q*(C0-C)/(k*C),t=V/Q,e=(1-C/C0)*100;
+  return {st:`Una planta de tratamiento quiere controlar olores con un biofiltro. Entran ${Q} m³/s de aire con ${C0} mg/m³ de compuestos olorosos y la salida debe tener ${C} mg/m³. La constante de biodegradación (primer orden) es ${nf(k,2)} s⁻¹. Considera el lecho como de mezcla completa.`,steps:[
+   SQ('¿Qué balance se plantea?',['Q·C₀ = Q·C + k·C·V','Q·C₀ = k·C₀·V','C = C₀·e^(−kt)','V = Q·k'],'Entra = sale + lo que se degrada en el lecho.'),
+   SN('¿Volumen del biofiltro?',V,[Q*(C0-C)/(k*C0),V*2,Q*C0/(k*C)],'m³',2,'V = Q(C₀ − C)/(kC).'),
+   SN('¿Tiempo de retención?',t,[t/60,t*2,V*Q],'s',1,'TRH = V/Q.'),
+   SN('¿Eficiencia de remoción?',e,[C/C0*100,100-e/2,e/10],'%',1,'η = (1 − C/C₀)·100.')]}}]);
