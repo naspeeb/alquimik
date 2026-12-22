@@ -114,3 +114,31 @@ GX.eco=(GX.eco||[]).concat([()=>{const I0=rnd(4000,10000,500),pd=pick([0.7,0.8,0
    SN('¿Flujo de caja neto anual (años 1 a n)?',F,[UN,Ing2-Cos,F+D],'mUS$',1,'Utilidad neta + depreciación.'),
    SN('¿VAN del proyecto?',VAN,[F*n-I0,VAN*1.5,-I0+F*fa*1.2],'mUS$',0,'VAN = −I₀ + FCN·[(1 + i)ⁿ − 1]/[i(1 + i)ⁿ].'),
    SQ('¿Conviene el proyecto a esa tasa?',VAN>0?['Sí, el VAN es positivo','No, el VAN es negativo','Solo si la TIR es cero','No se puede saber']:['No, el VAN es negativo','Sí, el VAN es positivo','Siempre conviene','No se puede saber'],'VAN > 0 significa rentar más que la tasa mínima.')]}}]);
+/* Transferencia de Masa: esfera que sublima, Fenske-Underwood-altura, Rayleigh */
+GX.tm=(GX.tm||[]).concat([
+ ()=>{const d0=pick([1.5,2,2.5,3]),df=pick([0.5,0.8,1]),T=pick([300,320,347]),Pv=pick([200,400,666]),D=pick([6,7,8.2])*1e-6,rho=1145,PM=128;
+  const c=101325/(8.314*T)/1000,y=Pv/101325,L=Math.log(1/(1-y)),r0=d0/200,r=df/200,t=rho*(r0*r0-r*r)/(2*PM*c*D*L)/3600;
+  return {st:`Una esfera de naftaleno (PM 128, ρ = 1145 kg/m³) de ${nf(d0,1)} cm de diámetro sublima en aire estancado a ${T} K y 1 atm. Su presión de vapor es ${Pv} Pa y D = ${nf(D*1e6,1)}×10⁻⁶ m²/s. ¿Cuánto tarda en llegar a ${nf(df,1)} cm?`,steps:[
+   SQ('¿En qué medio ocurre la difusión?',['En el aire, porque el naftaleno sublima','En el sólido','En ambos por igual','No hay difusión'],'El vapor difunde radialmente en el gas estancado.'),
+   SN('¿Concentración molar del gas?',c,[c*1000,1/22.4,c/2],'kmol/m³',4,'c = P/(R·T) = 101 325/(8,314·T)/1000.'),
+   SN('¿Fracción molar en la superficie?',y,[Pv/1e5*10,1-y,Pv/760],'',5,'y = P_v/P.'),
+   SN('¿Tiempo?',t,[t*2,t/2,t*(r0-r)/(r0+r)],'h',1,'t = ρ·(r₀² − r²)/[2·PM·c·D·ln(1/(1 − y))], con radios en m.'),
+   SQ('Si la esfera inicial tuviera el doble de diámetro, el tiempo hasta casi desaparecer:',['Se multiplicaría por 4','Se duplicaría','Sería igual','Se multiplicaría por 8'],'t ∝ r₀².')]}},
+ ()=>{const a=pick([2,2.5,3,4]),xF=pick([0.4,0.5,0.6]),xD=pick([0.9,0.95,0.98]),xW=pick([0.02,0.05,0.1]),f=pick([1.2,1.3,1.5]),Eo=pick([0.5,0.6,0.7]);
+  const Nm=Math.log(xD/(1-xD)*(1-xW)/xW)/Math.log(a),Rm=(xD/xF-a*(1-xD)/(1-xF))/(a-1);if(Rm<=0.2)return GX.tm[GX.tm.length-2]();const R=f*Rm;
+  const N=Math.ceil(2*Nm),Pr=Math.ceil((N-1)/Eo),H=Pr*0.6;
+  return {st:`Una columna separa un binario con α = ${nf(a,1)}. La alimentación es líquido saturado con x_F = ${nf(xF,2)}; se quiere x_D = ${nf(xD,2)} y x_W = ${nf(xW,2)}. Se opera a R = ${nf(f,1)}·R_mín y se supone que hacen falta unas 2·N_mín etapas ideales (redondeadas hacia arriba).`,steps:[
+   SN('¿Etapas mínimas (Fenske)?',Nm,[Nm*2,Nm/2,Math.log(xD/xW)/Math.log(a)],'',2,'N_mín = ln{[x_D/(1 − x_D)]·[(1 − x_W)/x_W]}/ln α.'),
+   SN('¿Reflujo mínimo (Underwood)?',Rm,[Rm*2,Rm/2+0.1,xD/xF/(a-1)],'',3,'R_mín = [x_D/x_F − α(1 − x_D)/(1 − x_F)]/(α − 1).'),
+   SN('¿Reflujo de operación?',R,[Rm,R*2,R+1],'',3,`R = ${nf(f,1)}·R_mín.`),
+   SN(`¿Platos reales con eficiencia ${nf(Eo,1)}? (N = ${N} etapas, una es el rehervidor)`,Pr,[Math.ceil(N/Eo)+1,N,Math.ceil(N*Eo)],'platos',0,'(N − 1)/E_o, redondeado hacia arriba.'),
+   SN('¿Altura de la zona de platos con 0,6 m entre platos?',H,[H/2,N*0.6,H+6],'m',1,'Platos reales × espaciamiento.')]}},
+ ()=>{const L1=pick([100,150,200]),x1=pick([0.4,0.5,0.6]),x2=pick([0.1,0.15,0.2]),a=pick([2,2.5,3]);
+  const ln=(Math.log(x1/x2)+a*Math.log((1-x2)/(1-x1)))/(a-1),L2=L1/Math.exp(ln),Dd=L1-L2,yb=(L1*x1-L2*x2)/Dd,y0=a*x1/(1+(a-1)*x1);
+  return {st:`Se cargan ${L1} mol de una mezcla binaria con x₁ = ${nf(x1,2)} del componente liviano en un rehervidor y se destila por lotes hasta que el líquido baja a x₂ = ${nf(x2,2)}. La volatilidad relativa es ${nf(a,1)}.`,steps:[
+   SN('¿Composición del primer vapor que sale?',y0,[x1,y0*1.2>0.99?0.5:y0*1.2,a*x1>0.99?0.33:a*x1],'',3,'y = αx/[1 + (α − 1)x].'),
+   SN('¿ln(L₁/L₂) por Rayleigh?',ln,[ln/2,Math.log(x1/x2),ln*2],'',3,'ln(L₁/L₂) = [ln(x₁/x₂) + α·ln((1 − x₂)/(1 − x₁))]/(α − 1).'),
+   SN('¿Moles que quedan en el rehervidor?',L2,[L1-L2,L1*x2/x1,L2*2],'mol',1,'L₂ = L₁/e^(…).'),
+   SN('¿Composición media del destilado?',yb,[y0,x1,(x1+x2)/2],'',3,'ȳ = (L₁x₁ − L₂x₂)/(L₁ − L₂).'),
+   SQ('¿Por qué ȳ es menor que la del primer vapor?',['Porque el vapor se va empobreciendo a medida que el líquido pierde liviano','Por un error de redondeo','Porque el condensador pierde calor','Porque α cambia'],'El destilado acumulado es un promedio de vapores cada vez más pobres.')]}}
+]);
