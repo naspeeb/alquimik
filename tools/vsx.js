@@ -14,7 +14,7 @@ const vsApply=(rival,r)=>{const o=vsLoad();const d=vsDelta(r);o.k=Math.max(0,o.k
  return {o,d,x}};
 const vsRec=rival=>{try{return (JSON.parse(localStorage.getItem(VSREC)||'{}')||{})[String(rival||'').slice(0,20)]||{w:0,l:0,t:0}}catch(e){return {w:0,l:0,t:0}}};
 /* preguntas what-if para el modo rápido */
-const wiPick=tp=>{const all=BANK.filter(q=>(!tp.length||tp.includes(q.topic))&&q.choices&&q.choices.length>=3);let p=fresh1(all.filter(q=>q.kind==='whatif'));if(p.length<RETON)p=[...p,...fresh1(all.filter(q=>q.kind!=='whatif'&&!isCalcQ(q)))];const o=p.slice(0,RETON);markSeen(o);return shuf(o)};
+const wiPick=tp=>{const all=BANK.filter(q=>(!tp.length||tp.includes(q.topic))&&q.choices&&q.choices.length>=3);let p=fresh1(all.filter(q=>q.kind==='whatif'&&!isCalcQ(q)));if(p.length<RETON)p=[...p,...fresh1(all.filter(q=>q.kind!=='whatif'&&!isCalcQ(q)))];const o=p.slice(0,RETON);markSeen(o);return shuf(o)};
 /* palabras para crucigrama y ahorcado */
 const glosPool=tp=>{const p=GLOS.filter(g=>!tp||!tp.length||tp.includes(g.t));return p.length>=12?p:GLOS};
 const cruciEnc=P=>({R:P.rows,C:P.cols,w:P.ws.map(w=>[w.i,w.r,w.c,w.d,w.n])});
