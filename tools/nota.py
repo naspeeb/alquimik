@@ -1,5 +1,7 @@
 # Reemplazos exactos de notación para alinear con el material de cada ramo
 NOTA=[
+('  if(sp.length) return pick(sp);\n  const all=stat.filter(inT);','  if(sp.length){const m=Math.min(...sp.map(seenN));const q=pick(sp.filter(x=>seenN(x)<=m+1));markSeen([q]);return q}\n  const all=stat.filter(inT);'),
+('const retoPick2=(tp,calc=true)=>{const pool=shuf(BANK.filter(','const retoPick2=(tp,calc=true)=>{const pool=fresh1(BANK.filter('),
 ("  vf:{n:'Verdadero o falso',d:'60 segundos: ¿la respuesta es correcta o no? Encadena combos.',c:'#3ddc97'}\n};","  vf:{n:'Verdadero o falso',d:'60 segundos: ¿la respuesta es correcta o no? Encadena combos.',c:'#3ddc97'},\n  cruci:{n:'Crucigrama',d:'Descubre los conceptos a partir de su definición. Cada vuelta arma uno nuevo con los ramos que elijas.',c:'#ff9a3c'}\n};"),
 ('const ICON={\n','const ICON={\n  cruci:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M3 3h6v6H3zM9 9h6v6H9zM15 9h6v6h-6zM9 15h6v6H9zM9 3h6v6H9z"/></svg>,\n'),
 ("const startGame=m=>{setMode(m);setView('play');if(m==='pairs')newPairs();","const startGame=m=>{setMode(m);setView('play');if(m==='cruci')return;if(m==='pairs')newPairs();"),
@@ -115,6 +117,8 @@ NOTA=[
   ["entre 30 y 180 °F el material usa Cp","entre 30 y 180 °F se usa Cp"],
   ["f:'(Y_s − Y₁)·Δh_v = (Cp_g + Cp_v·Y₁)·(t₁ − t_s)'","f:'T^s = T₁ − (Y^s − Y₁)·Δh_v^s/(Cp_G + Cp_v·Y₁)'"],
   ["{h:'Bulbo húmedo',b:'Es la temperatura de una pequeña cantidad de agua que se evapora en un flujo de aire, cuando el calor que recibe por convección iguala al que gasta en evaporar. Para aire-agua coincide con la temperatura de saturación adiabática.'}","{h:'Bulbo húmedo',b:'Es la temperatura de una pequeña cantidad de agua que se evapora en un flujo de aire, cuando el calor que recibe por convección, h_c·A·(T − T_bh), iguala al que gasta en evaporar, K_Y·A·(Y^bh − Y)·Δh_v^bh. K_Y es el coeficiente de transferencia de masa y Y^bh la humedad saturada a T_bh. Para aire-agua coincide con la temperatura de saturación adiabática.',f:'T_bh = T − (Y^bh − Y)·K_Y·Δh_v^bh/h_c'}"],
+('  if(calc)return pool.slice(0,RETON);const fq=','  if(calc){const o=pool.slice(0,RETON);markSeen(o);return o}const fq='),
+('const rest=p2.filter(q=>!wi.includes(q)&&!v.includes(q)).slice(0,RETON-wi.length-v.length);return shuf([...wi,...v,...rest])};','const rest=p2.filter(q=>!wi.includes(q)&&!v.includes(q)).slice(0,RETON-wi.length-v.length);const o=[...wi,...v,...rest];markSeen(o);return shuf(o)};'),
 ]
 def apply(jsx,log):
     for a,b in NOTA:
