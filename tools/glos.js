@@ -269,4 +269,4 @@ const GLOS=[
 ['dmec','Elasticidad','Módulo que relaciona esfuerzo y deformación en la zona elástica.'],
 ['dmec','Recipiente','Equipo de pared delgada que contiene un fluido a presión.'],
 ];
-const GLOSX=GLOS.map(([t,w,def])=>({t,w,def}));GLOS.length=0;GLOS.push(...GLOSX);
+const GLOSX=GLOS.map(([t,w,def],i)=>({t,w,def,i}));GLOS.length=0;GLOS.push(...GLOSX);

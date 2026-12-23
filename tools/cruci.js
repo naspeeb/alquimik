@@ -28,9 +28,9 @@ function cruciBuild(pool,max=8){
  const starts=[...new Set(ws.map(p=>p.r*100+p.c))].sort((a,b)=>a-b);ws.forEach(p=>p.n=starts.indexOf(p.r*100+p.c)+1);
  ws.sort((a,b)=>a.d-b.d||a.n-b.n);
  return {rows:r1-r0+1,cols:c1-c0+1,ws}}
-function Cruci({tp,back,onWin,onExit}){
- const mk=()=>{const pool=GLOS.filter(g=>!tp||!tp.length||tp.includes(g.t));for(let k=0;k<12;k++){const p=cruciBuild(pool.length>=10?pool:GLOS);if(p&&p.ws.length>=6)return p}return cruciBuild(GLOS)};
- const [P,setP]=useState(mk);const [ok,setOk]=useState({});const [shown,setShown]=useState({});const [sel,setSel]=useState(0);const [inp,setInp]=useState('');const [bad,setBad]=useState(false);const [hints,setHints]=useState(0);const [paid,setPaid]=useState(false);
+function Cruci({tp,back,onWin,onExit,fixed,duel,rival,onProg,onDone}){
+ const mk=()=>{const pool=GLOS.filter(g=>!tp||!tp.length||tp.includes(g.t));for(let k=0;k<12;k++){const mx=DIF==='f'?6:DIF==='d'?10:8;const p=cruciBuild(pool.length>=10?pool:GLOS,mx);if(p&&p.ws.length>=Math.min(6,mx))return p}return cruciBuild(GLOS)};
+ const [P,setP]=useState(()=>fixed||mk());const doneRef=useRef(false);const [ok,setOk]=useState({});const first=P0=>{const o={};if(!fixed&&DIF==='f'&&P0)P0.ws.forEach(w=>o[w.r+','+w.c]=true);return o};const [shown,setShown]=useState(()=>first(P));const [sel,setSel]=useState(0);const [inp,setInp]=useState('');const [bad,setBad]=useState(false);const [hints,setHints]=useState(0);const [paid,setPaid]=useState(false);
  const inpRef=useRef(null);
  if(!P)return <div className="res"><p>No hay suficientes palabras para armar el crucigrama.</p><button className="btn" onClick={onExit}>Salir</button></div>;
  const W=P.ws[sel];const solved=P.ws.filter((w,i)=>ok[i]).length,fin=solved===P.ws.length;
@@ -40,13 +40,14 @@ function Cruci({tp,back,onWin,onExit}){
  const inSel=(k)=>cells[k].ws.includes(sel);
  const pick=i=>{setSel(i);setInp('');setBad(false);setTimeout(()=>inpRef.current&&inpRef.current.focus(),30)};
  const tapCell=k=>{const o=cells[k];const nx=o.ws.find(i=>!ok[i]&&i!==sel);pick(o.ws.includes(sel)&&nx!==undefined?nx:o.ws.find(i=>!ok[i])??o.ws[0])};
- const go=()=>{if(ok[sel])return;const g=CRN(inp);if(g===W.W){const n={...ok,[sel]:true};setOk(n);setInp('');buzzC(12);const nx=P.ws.findIndex((w,i)=>!n[i]);if(nx>=0)setSel(nx);else if(!paid){setPaid(true);onWin&&onWin(Math.max(10,P.ws.length*5+10-hints*3))}}else{setBad(true);buzzC(50);setTimeout(()=>setBad(false),500)}};
+ const go=()=>{if(ok[sel])return;const g=CRN(inp);if(g===W.W){const n={...ok,[sel]:true};setOk(n);setInp('');buzzC(12);const nx=P.ws.findIndex((w,i)=>!n[i]);if(nx>=0)setSel(nx);else if(!paid){setPaid(true);onWin&&onWin(Math.max(10,P.ws.length*5+10-hints*3))}const sv=P.ws.filter((w,i)=>n[i]).length;onProg&&onProg(sv);if(nx<0&&duel&&!doneRef.current){doneRef.current=true;onDone&&onDone(sv)}}else{setBad(true);buzzC(50);setTimeout(()=>setBad(false),500)}};
  const hint=()=>{if(ok[sel])return;for(let j=0;j<W.W.length;j++){const k=(W.r+(W.d?j:0))+','+(W.c+(W.d?0:j));if(!showCh(k)){setShown(s=>({...s,[k]:true}));setHints(h=>h+1);return}}};
  const reveal=()=>{const n={};P.ws.forEach((w,i)=>n[i]=true);setOk(n);setPaid(true)};
- const again=()=>{setP(mk());setOk({});setShown({});setSel(0);setInp('');setHints(0);setPaid(false)};
+ const again=()=>{const np=mk();setP(np);setOk({});setShown(first(np));setSel(0);setInp('');setHints(0);setPaid(false)};
  const Clue=(w,i)=><button key={i} className={'cclue'+(i===sel?' on':'')+(ok[i]?' ok':'')} onClick={()=>pick(i)}><b>{w.n}</b><span>{w.def} <small>({w.W.length} letras{TOP[w.t]?' · '+TOP[w.t].n:''})</small></span></button>;
  return (<>
   <div className="ptop">{back}<h3>Crucigrama</h3><small>{solved}/{P.ws.length}</small></div>
+  {rival&&<div className="livebar"><span>{rival}</span></div>}
   <div className="cgrid" style={{gridTemplateColumns:`repeat(${P.cols},${cs}px)`,gridAutoRows:cs+'px'}}>
    {Array.from({length:P.rows*P.cols},(_,q)=>{const r=Math.floor(q/P.cols),c=q%P.cols,k=r+','+c,o=cells[k];
     if(!o)return <i key={k}/>;
@@ -56,8 +57,8 @@ function Cruci({tp,back,onWin,onExit}){
    <small>{W.n} {W.d?'vertical':'horizontal'} · {W.W.length} letras</small>
    <p>{W.def}</p>
    <div className="crow"><input ref={inpRef} value={inp} maxLength={W.W.length+4} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={'_ '.repeat(W.W.length).trim()} onChange={e=>setInp(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')go()}}/><button className="btn" onClick={go}>Probar</button></div>
-   <div className="crow2"><button className="link" onClick={hint}>Pista: una letra</button><button className="link" onClick={reveal}>Ver solución</button></div>
-  </div>:<div className="res pop"><h2>{paid&&Object.keys(shown).length===0&&hints===0?'¡Crucigrama completo!':'Crucigrama completo'}</h2>
+   {duel?<div className="crow2"><span/><button className="link" onClick={()=>{if(doneRef.current)return;if(!confirm('¿Terminar el crucigrama? Cuentan las palabras que ya resolviste.'))return;doneRef.current=true;onDone&&onDone(solved)}}>Terminar aquí</button></div>:<div className="crow2">{DIF==='d'?<span/>:<button className="link" onClick={hint}>Pista: una letra</button>}<button className="link" onClick={reveal}>Ver solución</button></div>}
+  </div>:duel?null:<div className="res pop"><h2>{paid&&Object.keys(shown).length===0&&hints===0?'¡Crucigrama completo!':'Crucigrama completo'}</h2>
    <div className="stack12"><button className="btn" onClick={again}>Otro crucigrama</button><button className="btn ghost" onClick={onExit}>Salir</button></div></div>}
   <h2 className="sec">Horizontales</h2><div className="cclues">{P.ws.map((w,i)=>w.d?null:Clue(w,i))}</div>
   <h2 className="sec">Verticales</h2><div className="cclues">{P.ws.map((w,i)=>w.d?Clue(w,i):null)}</div>
@@ -66,18 +67,18 @@ const buzzC=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 (()=>{if(typeof document==='undefined'||!document.createElement)return;const st=document.createElement('style');st.textContent=`
 .cgrid{display:grid;gap:2px;justify-content:center;margin:6px auto 14px;max-width:100%;overflow-x:auto}
 .cgrid>i{display:block}
-.ccell{position:relative;border:1.5px solid var(--bd,#cfd6e4);background:var(--card,#fff);border-radius:5px;font-weight:800;color:var(--tx,#1d2433);padding:0;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
-.ccell sup{position:absolute;top:1px;left:2px;font-size:8px;font-weight:700;color:var(--mu,#6b7280);line-height:1}
-.ccell.on{background:color-mix(in srgb,#4f8cff 18%,var(--card,#fff));border-color:#4f8cff}
-.ccell.ok{color:#1a9b5b}
-.cbox{background:var(--card,#fff);border:1.5px solid var(--bd,#cfd6e4);border-radius:16px;padding:12px 14px;margin-bottom:6px}
-.cbox small{color:var(--mu,#6b7280);font-weight:700}
+.ccell{position:relative;border:1.5px solid var(--ln);background:var(--s1);border-radius:5px;font-weight:800;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.ccell sup{position:absolute;top:1px;left:2px;font-size:8px;font-weight:700;color:var(--mu);line-height:1}
+.ccell.on{background:color-mix(in srgb,var(--pri) 18%,var(--s1));border-color:var(--pri)}
+.ccell.ok{color:var(--okd)}
+.cbox{background:var(--s1);border:1.5px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.cbox small{color:var(--mu);font-weight:700}
 .cbox p{margin:4px 0 10px;font-weight:600}
-.crow{display:flex;gap:8px}.crow input{flex:1;min-width:0;font-size:18px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1.5px solid var(--bd,#cfd6e4);background:var(--bg,#f4f5f9);color:var(--tx,#1d2433)}
+.crow{display:flex;gap:8px}.crow input{flex:1;min-width:0;font-size:18px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1.5px solid var(--ln);background:var(--s2);color:var(--ink)}
 .crow .btn{width:auto;padding:10px 16px}
 .crow2{display:flex;justify-content:space-between;margin-top:8px}
 .cclues{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.cclue{display:flex;gap:10px;text-align:left;background:var(--card,#fff);border:1.5px solid var(--bd,#cfd6e4);border-radius:12px;padding:8px 10px;color:var(--tx,#1d2433);font-size:14px}
-.cclue b{min-width:18px;color:#4f8cff}.cclue small{color:var(--mu,#6b7280)}
-.cclue.on{border-color:#4f8cff}.cclue.ok{opacity:.55;text-decoration:line-through}
+.cclue{display:flex;gap:10px;text-align:left;background:var(--s1);border:1.5px solid var(--ln);border-radius:12px;padding:8px 10px;color:var(--ink);font-size:14px}
+.cclue b{min-width:18px;color:var(--pri)}.cclue small{color:var(--mu)}
+.cclue.on{border-color:var(--pri)}.cclue.ok{opacity:.55;text-decoration:line-through}
 `;document.head.appendChild(st)})();
