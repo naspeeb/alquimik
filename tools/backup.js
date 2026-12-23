@@ -1,7 +1,7 @@
 /* ---- respaldo del progreso: archivo manual y copia en la nube con código privado ---- */
 const BK_CODEK='alquimik.bkcode',BK_LASTK='alquimik.bklast',GA_K='alquimik.gauth';
 const bkKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++)a.push(localStorage.key(i));return a}
-const bkKeysOK=()=>bkKeys().filter(k=>(k.startsWith('troncaliq')||k.startsWith('alquimik.'))&&k!==BK_CODEK&&k!==BK_LASTK&&k!==GA_K);
+const bkKeysOK=()=>bkKeys().filter(k=>(k.startsWith('troncaliq')||k.startsWith('alquimik.'))&&k!==BK_CODEK&&k!==BK_LASTK&&k!==GA_K&&k!=='alquimik.admin'&&k!=='alquimik.duelo');
 const bkSnap=()=>{const d={};bkKeysOK().forEach(k=>{d[k]=localStorage.getItem(k)});return {app:'alquimik',v:1,at:new Date().toISOString(),ver:(typeof APP_VER!=='undefined'?APP_VER:''),data:d}};
 const bkValid=o=>o&&o.app==='alquimik'&&o.data&&typeof o.data==='object'&&Object.keys(o.data).some(k=>k.startsWith('troncaliq'));
 const bkApply=o=>{bkKeysOK().forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if((k.startsWith('troncaliq')||k.startsWith('alquimik.'))&&typeof v==='string')localStorage.setItem(k,v)});const P=Storage.prototype;P.setItem=function(){};P.removeItem=function(){};setTimeout(()=>location.reload(),150)};
@@ -24,7 +24,12 @@ const gaToken=async()=>{let o=gaGet();if(!o)return null;if(Date.now()<o.exp-6000
 const gaRpc=async(fn,body)=>{const at=await gaToken();if(!at)throw new Error('ga sin sesión');const r=await fetch(RK_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:RK_KEY,Authorization:'Bearer '+at},body:JSON.stringify(body||{})});if(!r.ok)throw new Error('ga '+r.status);const t=await r.text();return t?JSON.parse(t):null};
 const gaSave=async()=>{const r=await gaRpc('alq_backup_save_me',{p_data:bkSnap()});localStorage.setItem(BK_LASTK,String(Date.now()));return r};
 const gaLoad=()=>gaRpc('alq_backup_load_me',{});
+/* cuentas admin: la lista vive en el servidor (tabla alq_admin); aquí solo se guarda el resultado */
+const ADM_K='alquimik.admin';
+const ADM_ON=()=>{try{return localStorage.getItem(ADM_K)==='1'&&!!gaGet()}catch(e){return false}};
+const admCheck=async()=>{try{if(!gaGet()){localStorage.removeItem(ADM_K);return false}const r=await gaRpc('alq_is_admin',{});const on=r===true;on?localStorage.setItem(ADM_K,'1'):localStorage.removeItem(ADM_K);return on}catch(e){return ADM_ON()}};
 const GA_NEW=(typeof window!=='undefined'&&typeof location!=='undefined')?gaFromHash():null;
+if(typeof window!=='undefined'&&typeof localStorage!=='undefined'&&typeof setTimeout!=='undefined')setTimeout(()=>{admCheck()},GA_NEW?2500:1500);
 /* copia automática: si hay código, sube al salir de la app y cada 10 minutos de uso */
 (function(){if(typeof document==='undefined'||!document.addEventListener||typeof localStorage==='undefined')return;let busy=false;const tick=async(force)=>{const c=localStorage.getItem(BK_CODEK),g=gaGet();if((!c&&!g)||busy||!navigator.onLine)return;const last=+localStorage.getItem(BK_LASTK)||0;if(!force&&Date.now()-last<10*60000)return;busy=true;try{if(g)await gaSave()}catch(e){}try{if(c)await bkCloudSave(c)}catch(e){}busy=false};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick(true)});setInterval(()=>tick(false),60000);setTimeout(()=>tick(false),8000)})();
@@ -49,10 +54,10 @@ function BackupBox({toast}){
   <b>Respaldo del progreso</b>
   <p className="note" style={{margin:'4px 0 10px'}}>{ga?'Tu avance se guarda en tu cuenta Google. En otro teléfono, entra con la misma cuenta y lo recuperas.':'Entra con tu cuenta Google y tu avance se guarda solo. Si cambias de teléfono, entras con la misma cuenta y lo recuperas.'}</p>
   <div className="stack12">
-   {ga?<div className="bkcode"><small>Conectado con Google{ga.mail?`: ${ga.mail}`:''}.</small>
+   {ga?<div className="bkcode"><small>Conectado con Google{ga.mail?`: ${ga.mail}`:''}.</small>{ADM_ON()&&<small><b>Cuenta admin:</b> vidas sin límite.</small>}
      <button className="btn ghost" disabled={busy} onClick={gaNow}>{busy?'Guardando…':'Guardar copia ahora'}</button>
      <button className="btn ghost" disabled={busy} onClick={gaBring}>Traer mi copia de Google</button>
-     <button className="link" onClick={()=>{gaSet(null);setGa(null)}}>Desconectar Google</button></div>
+     <button className="link" onClick={()=>{gaSet(null);try{localStorage.removeItem(ADM_K)}catch(e){}setGa(null)}}>Desconectar Google</button></div>
     :<button className="btn blue" onClick={gaLogin}>Entrar con Google</button>}
    {!more&&!code?<button className="link" onClick={()=>setMore(true)}>Otras formas de respaldar</button>:<>
    <button className="btn ghost" onClick={saveFile}>Guardar respaldo en un archivo</button>
@@ -80,3 +85,17 @@ function GaPrompt(){const [st,setSt]=useState(null);
    <div className="stack12"><button className="btn blue" onClick={()=>bkApply(st.o)}>Traer el progreso de Google</button><button className="btn ghost" onClick={async()=>{try{await gaSave()}catch(e){}setSt(null)}}>Quedarme con el de este teléfono</button></div></>
   :<><b>{st.ok?'Conectado con Google':'Cuenta Google'}</b><p className="note" style={{marginTop:8}}>{st.ok?'Tu progreso quedó guardado y se seguirá copiando solo.':st.err}</p></>}
  </div></div>)}
+
+/* link de duelo o desafío abierto en el navegador y no en la app instalada */
+const LINK0=(typeof location!=='undefined'&&/#(duelo|reto)=/.test(location.hash||''))?location.href:null;
+const isStandalone=()=>{try{return (typeof matchMedia!=='undefined'&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}};
+function LinkHint(){
+ const [o,setO]=useState(()=>!!LINK0&&!isStandalone());
+ if(!o)return null;
+ const m=LINK0.match(/#duelo=([A-Z0-9]{5})/i),code=m?m[1].toUpperCase():null;
+ const copy=async()=>{try{await navigator.clipboard.writeText(code||LINK0)}catch(e){}};
+ return <div className="ovl" role="dialog" aria-modal="true"><div className="msheet pop">
+  <b>{code?'Te invitaron a un duelo':'Te mandaron un desafío'}</b>
+  <p className="note" style={{margin:'8px 0 14px'}}>Este link se abrió en el navegador, no en tu app. Si tienes Alquimik instalada, ábrela desde tu pantalla de inicio, toca <b>Versus</b> y luego <b>Unirme a un duelo o desafío</b>{code?<> con el código <b>{code}</b></>:<> y pega el link</>}. Así juegas con tu progreso.</p>
+  <div className="stack12"><button className="btn" onClick={()=>{copy();setO(false)}}>{code?'Copiar código y abrir la app':'Copiar link y abrir la app'}</button><button className="btn ghost" onClick={()=>{setO(false);setTimeout(()=>dispatchEvent(new Event('alq-link-play')),50)}}>Jugar aquí en el navegador</button></div>
+ </div></div>}
