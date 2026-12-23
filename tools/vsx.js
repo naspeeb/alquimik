@@ -25,8 +25,10 @@ const VS_PICK=(kind,tp,calc)=>kind==='wi'?{ids:wiPick(tp).map(q=>q.id)}:kind==='
 /* ---- Ahorcado ---- */
 const AH_L='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
 function Ahorc({words,back,rival,onProg,onDone,onWin,onExit,tp}){
- const mk=()=>words||ahorPick(tp||[],6);
- const [W,setW]=useState(mk);const [i,setI]=useState(0);const [g,setG]=useState([]);const [ok,setOk]=useState(0);const [fin,setFin]=useState(false);const [res,setRes]=useState([]);
+ const mk=()=>words||ahorPick(tp||[],6);const SK=words?'alquimik.ahor.duel':'alquimik.ahor';
+ const sv0=(()=>{try{const o=JSON.parse(localStorage.getItem(SK)||'null');if(o&&Array.isArray(o.W)&&(!words||o.W.join()===words.join())&&!o.fin)return o}catch(e){}return null})();
+ const [W,setW]=useState(()=>sv0?sv0.W:mk());const [i,setI]=useState(sv0?sv0.i:0);const [g,setG]=useState(sv0?sv0.g:[]);const [ok,setOk]=useState(sv0?sv0.ok:0);const [fin,setFin]=useState(false);const [res,setRes]=useState(sv0?sv0.res:[]);
+ useEffect(()=>{try{if(fin)localStorage.removeItem(SK);else localStorage.setItem(SK,JSON.stringify({W,i,g,ok,res}))}catch(e){}},[W,i,g,ok,fin]);
  const doneRef=useRef(false);
  const e=GLOS[W[i]];const T=e?CRN(e.w):'';const MX=rival?6:DIF==='f'?8:DIF==='d'?4:6;const miss=g.filter(c=>!T.includes(c)).length;const solved=T&&T.split('').every(c=>g.includes(c));const lost=miss>=MX;
  const nextW=(won)=>{const nok=ok+(won?1:0);const nr=[...res,{w:e.w,won}];setOk(nok);setRes(nr);onProg&&onProg(i+1,nok);
